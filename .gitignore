@@ -1,0 +1,10 @@
+saida/carteiras_testnet.json
+saida/estado_mainnet.json
+saida/diario_mainnet.jsonl
+.env
+__pycache__/
+saida/resultado_testnet.zip
+saida/noite/
+saida/noite_estado.json
+saida/noite_diario.jsonl
+saida/noite_antes.json

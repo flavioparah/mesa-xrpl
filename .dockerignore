@@ -1,0 +1,9 @@
+saida/carteiras_testnet.json
+saida/estado_mainnet.json
+.env
+.git
+__pycache__
+saida/noite
+saida/noite_estado.json
+saida/noite_diario.jsonl
+saida/noite_antes.json

@@ -1,0 +1,155 @@
+{
+ "periodos": {
+  "validacao": [
+   "2023-01-01",
+   "2026-05-23"
+  ],
+  "inedito": [
+   "2026-05-24",
+   "2026-12-16"
+  ]
+ },
+ "validacao": {
+  "retorno": 0.21759103097983923,
+  "queda": 0.4473941157888759,
+  "sharpe": 0.33261459284570316,
+  "ordens": 325,
+  "custos": 169.65670881464945,
+  "vetos": 8,
+  "travas": 5,
+  "exposicao": 0.42304684040874263
+ },
+ "inedito": {
+  "retorno": -0.17039894256104005,
+  "queda": 0.22916492091355456,
+  "sharpe": -1.066255315783729,
+  "ordens": 45,
+  "custos": 17.93471326016082,
+  "vetos": 0,
+  "travas": 1,
+  "exposicao": 0.4189011699326987
+ },
+ "segurar": {
+  "validacao": {
+   "retorno": 3.0123933240348926,
+   "queda": 0.6546996384514774,
+   "sharpe": 0.8681522552936928
+  },
+  "inedito": {
+   "retorno": -0.456930865533574,
+   "queda": 0.5340231888113667,
+   "sharpe": -1.3923431998078906
+  }
+ },
+ "taxa_dobrada": {
+  "retorno": 0.07913625821838521,
+  "queda": 0.47028495138561044,
+  "sharpe": 0.2448927824676307,
+  "ordens": 324,
+  "custos": 309.2152044083695,
+  "vetos": 8,
+  "travas": 5,
+  "exposicao": 0.42299452723503445
+ },
+ "sorte": {
+  "percentil": 0.006,
+  "mediana": 0.7315171359659478,
+  "sorteios": 500
+ },
+ "agentes": {
+  "Tendência": {
+   "validacao": {
+    "retorno": 0.7718551503619842,
+    "queda": 0.37970562256608575,
+    "sharpe": 0.5946267981876939,
+    "ordens": 147,
+    "custos": 130.53822647819393,
+    "vetos": 169,
+    "travas": 4,
+    "exposicao": 0.3484270728419749
+   },
+   "inedito": {
+    "retorno": -0.16462878785363366,
+    "queda": 0.2102531957393955,
+    "sharpe": -1.1104478289270454,
+    "ordens": 18,
+    "custos": 8.293208977779635,
+    "vetos": 20,
+    "travas": 1,
+    "exposicao": 0.28021160887889074
+   }
+  },
+  "Reversão": {
+   "validacao": {
+    "retorno": -0.00967359170112514,
+    "queda": 0.3615621660506193,
+    "sharpe": 0.1825604646070231,
+    "ordens": 550,
+    "custos": 307.75039455875196,
+    "vetos": 83,
+    "travas": 5,
+    "exposicao": 0.4267769207999419
+   },
+   "inedito": {
+    "retorno": -0.09424986128314095,
+    "queda": 0.23822283345472794,
+    "sharpe": -0.2965444874945714,
+    "ordens": 83,
+    "custos": 41.90295459368196,
+    "vetos": 26,
+    "travas": 1,
+    "exposicao": 0.4995034889902205
+   }
+  },
+  "Rebalanceador": {
+   "validacao": {
+    "retorno": 1.2228059341535755,
+    "queda": 0.4029701414256819,
+    "sharpe": 0.7673609256637846,
+    "ordens": 32,
+    "custos": 43.174593641952626,
+    "vetos": 3,
+    "travas": 5,
+    "exposicao": 0.4399377319459938
+   },
+   "inedito": {
+    "retorno": -0.15295572198977014,
+    "queda": 0.23419226554447736,
+    "sharpe": -0.9064884162388641,
+    "ordens": 8,
+    "custos": 4.847211564087119,
+    "vetos": 0,
+    "travas": 1,
+    "exposicao": 0.4005905795440934
+   }
+  }
+ },
+ "criterios": {
+  "lucro": {
+   "texto": "Ganha dinheiro depois dos custos na validação",
+   "passou": true
+  },
+  "queda": {
+   "texto": "Queda máxima de até 30% na validação",
+   "passou": false
+  },
+  "segurar": {
+   "texto": "Retorno por risco (Sharpe) melhor que só segurar XRP",
+   "passou": false
+  },
+  "sorte": {
+   "texto": "Melhor que 95% das versões com as mesmas apostas em datas trocadas",
+   "passou": false
+  },
+  "custos": {
+   "texto": "Continua no lucro com o dobro da taxa",
+   "passou": true
+  },
+  "inedito": {
+   "texto": "Lucro no período inédito",
+   "passou": false
+  }
+ },
+ "aprovado": false,
+ "codigo": "9bc025f2b5e67ea6"
+}

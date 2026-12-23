@@ -1,0 +1,128 @@
+{
+ "renda_anual": 0.0944653657529266,
+ "crescimento_por_lp": 0.1942795610190573,
+ "fotos": 1,
+ "ultima_foto": {
+  "data": "2026-12-17",
+  "xrp": 2074390.964978,
+  "rlusd": 1617902.04055369,
+  "lp": 1533964883.75,
+  "taxa": 0.00315
+ },
+ "periodo": [
+  "2025-01-30",
+  "2026-12-16"
+ ],
+ "preco": [
+  3.139369,
+  0.73266
+ ],
+ "vida": {
+  "lp": {
+   "retorno": -0.42501759853055054,
+   "queda": 0.48238296562500194,
+   "sharpe": -0.6207019226570654
+  },
+  "metade": {
+   "retorno": -0.4705041119784481,
+   "queda": 0.5174516658689909,
+   "sharpe": -0.7487099781864747
+  },
+  "parada": {
+   "retorno": -0.38404492880275465,
+   "queda": 0.42127056715293854,
+   "sharpe": -0.755475354017523
+  },
+  "segurar": {
+   "retorno": -0.7666218912144447,
+   "queda": 0.7938742972507852,
+   "sharpe": -0.6846038704443643
+  }
+ },
+ "inedito": {
+  "lp": {
+   "retorno": -0.22515874859209428,
+   "queda": 0.303345113441555,
+   "sharpe": -1.2727004554967098
+  },
+  "metade": {
+   "retorno": -0.2249958180793995,
+   "queda": 0.29930878280327644,
+   "sharpe": -1.3036007434546855
+  },
+  "parada": {
+   "retorno": -0.23017340623861282,
+   "queda": 0.2877816369470163,
+   "sharpe": -1.4410772914408405
+  },
+  "segurar": {
+   "retorno": -0.456930865533574,
+   "queda": 0.5340231888113667,
+   "sharpe": -1.3923431998078906
+  }
+ },
+ "metade_da_renda": {
+  "retorno": -0.4737916295081196,
+  "queda": 0.5155912581729687,
+  "sharpe": -0.7493612295467547
+ },
+ "custo_do_pool_ao_ano": 0.0666842643239456,
+ "antes_do_pool": {
+  "lp": {
+   "retorno": 1.7509526882061248,
+   "queda": 0.38132010884195544,
+   "sharpe": 0.9225717818838711
+  },
+  "metade": {
+   "retorno": 1.5241264690819283,
+   "queda": 0.3848764871248489,
+   "sharpe": 0.8399791308269737
+  },
+  "parada": {
+   "retorno": 1.4935775295331153,
+   "queda": 0.5976218732951283,
+   "sharpe": 0.7278382690454234
+  },
+  "segurar": {
+   "retorno": 3.0123933240348926,
+   "queda": 0.6546996384514774,
+   "sharpe": 0.8681522552936928
+  }
+ },
+ "renda_minima": {
+  "lucro": 0.3893511808655603,
+  "queda": 0.32166132359179755,
+  "segurar": 0.07100527723650885,
+  "metade": 0.05055131793142209,
+  "inedito": 0.5464578135160991,
+  "folga": 0.10110263586284418
+ },
+ "criterios": {
+  "lucro": {
+   "texto": "Ganha dinheiro em dólar na vida do pool",
+   "passou": false
+  },
+  "queda": {
+   "texto": "Queda máxima de até 30%",
+   "passou": false
+  },
+  "segurar": {
+   "texto": "Retorno por risco (Sharpe) melhor que só segurar XRP",
+   "passou": true
+  },
+  "metade": {
+   "texto": "Rende mais que ficar meio a meio fora do pool, reequilibrando",
+   "passou": true
+  },
+  "folga": {
+   "texto": "Continua rendendo mais mesmo com metade da renda de taxas",
+   "passou": false
+  },
+  "inedito": {
+   "texto": "Lucro no período inédito",
+   "passou": false
+  }
+ },
+ "aprovado": false,
+ "codigo": "9bc025f2b5e67ea6"
+}

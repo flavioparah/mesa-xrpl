@@ -1,0 +1,105 @@
+# Mesa XRPL
+
+Protótipo de mesa com vários agentes para negociar XRP contra dólar no pool AMM nativo do XRP Ledger.
+É um experimento. Não é recomendação de investimento, e a versão atual **reprovou** no backtest.
+
+## Quem faz o quê
+
+| Agente | Papel |
+|---|---|
+| Tendência | Compra quando o preço está acima das médias de 30 e 100 dias |
+| Reversão | Compra longe abaixo da média de 20 dias, vende longe acima |
+| Rebalanceador | Mantém metade em XRP, metade em dólar |
+| Chefe | Junta os votos e dá mais peso a quem foi melhor nos últimos 90 dias |
+| Risco | Veta, corta ou zera. Ninguém passa por cima dele |
+| Executor | Envia ordem imediata com preço-limite (OfferCreate) |
+| Diário | Grava cada decisão, voto e veto |
+
+Regras do Risco: até 80% em XRP, até 25% por ordem, slippage até 1%, sem alavancagem e sem venda a descoberto.
+Queda de 8% em um dia pausa as compras. Queda de 20% desde o pico zera a posição e trava a mesa.
+
+## Como rodar
+
+```
+pip install -r requirements.txt
+python -m pytest -q testes            # testes
+python -m mesa backtest               # cerca de 4 minutos, grava saida/laudo_backtest.json
+python -m mesa testnet conferir       # só leitura: a testnet responde e o ledger anda?
+python -m mesa testnet preparar       # cria carteiras, token e pool com dinheiro de teste
+python -m mesa testnet rodar          # 90 barras de preço real na testnet, grava o laudo
+python -m mesa lp medir               # lê o histórico do pool real (sem carteira) e refaz o laudo de liquidez
+python -m mesa lp laudo               # refaz só o laudo de liquidez
+python -m mesa mainnet                # mostra o que falta; só liga com tudo aprovado
+```
+
+Na testnet, o robô "mercado" empurra o pool até o preço histórico de cada dia. Isso testa execução, custo e
+falhas de rede. Não prova lucro: quem mede isso é o backtest.
+
+`saida/carteiras_testnet.json` guarda sementes de teste. Nunca use essas carteiras na mainnet.
+
+## Testnet na VPS
+
+Precisa de Docker e saída liberada na porta 51234. Na pasta do projeto:
+
+```
+./rodar_testnet.sh
+docker logs -f mesa-testnet
+```
+
+Estimativa: 30 a 50 minutos. O script roda em segundo plano e termina em `saida/resultado_testnet.zip`, sem as sementes.
+Se a porta 51234 estiver fechada, use outro servidor da testnet com a variável `MESA_TESTNET_URL`.
+Rodar de novo cria carteiras novas e apaga o diário da prova anterior.
+
+## Outra linha: provedor de liquidez
+
+`mesa/lp.py` só estuda, não assina nem envia ordem, e o laudo dele não conta para a trava da mainnet.
+A renda é medida pelo crescimento de raiz(XRP x RLUSD) por LP token. Laudo atual: **reprovado** em 4 de 6 critérios.
+A primeira medida vem de uma foto do pool (xrplwin.com e bithomp.com, 17/12/2026) e supõe renda constante. `lp medir`
+troca essa foto pela série desde a criação do pool.
+
+## Mesa da Noite
+
+Oito agentes caçam tokens do XRP Ledger em papel: preço real, dinheiro de mentira. `mesa/noite.py` não conhece carteira nem assina.
+
+| Agente | Papel |
+|---|---|
+| Faro | Acha token que rompeu a máxima de 2 dias com média curta acima da longa |
+| Fluxo | Exige o dobro do volume típico da semana e pelo menos US$ 500 em 4 horas |
+| Perito | Veta pool raso ou novo. Ao vivo, também emissor que pode criar mais, congelar ou tomar o token |
+| Balança | No máximo 10% do patrimônio, 1,5% de impacto no preço e 3 posições |
+| Gatilho | Simula a ordem no pool, com taxa e impacto |
+| Freio | Sai 15% abaixo da entrada ou 20% abaixo do topo |
+| Colheita | Vende metade com 50% de lucro |
+| Escriba | Grava tudo |
+
+```
+python -m mesa noite replay     # velas reais de 5 tokens, grava saida/laudo_noite.json e saida/painel_noite.html
+./rodar_noite.sh                # na VPS: uma volta a cada 4 horas, com painel em 127.0.0.1:8088
+```
+
+No Coolify: New Resource, repositório Git, Build Pack "Docker Compose", arquivo `/docker-compose.yml`. No serviço `noite`,
+ponha o domínio com a porta interna, como `https://mesa.seudominio.com:8088`. Não precisa de variável nem de chave.
+A carteira de papel fica no volume `noite-dados` e sobrevive a novos deploys. Quem tiver o endereço vê o painel.
+
+Para ver o painel da VPS no seu computador: `ssh -L 8088:127.0.0.1:8088 usuario@sua-vps` e abra http://localhost:8088.
+O laudo do replay está **reprovado** e não conta para a trava da mainnet. Limites: 17 dias, 5 tokens escolhidos pelo volume de hoje
+(o que favorece quem segurou), liquidez de hoje aplicada ao passado e saída conferida a cada 4 horas.
+Preços: GeckoTerminal, 23/12/2026.
+
+## Trava da mainnet
+
+Só liga com os dois laudos aprovados pela mesma versão do código e com estas variáveis no servidor:
+
+- `MESA_MAINNET="ACEITO PERDER TODO O CAPITAL"`
+- `MESA_TETO_USD`, no máximo 50
+- `MESA_SEMENTE`, de uma carteira criada só para isto, com a linha de confiança do RLUSD já aberta
+
+Mudou qualquer regra dos agentes, os laudos perdem a validade.
+
+## O que o backtest supõe
+
+- Uma decisão por dia, com dados até ontem e execução no preço de fechamento de hoje
+- Taxa de 0,3% e pool com US$ 2 milhões de cada lado. Em 17/12/2026 o pool real tinha 0,315% e cerca de US$ 1,6 milhão de cada lado
+- 1 RLUSD = 1 dólar
+
+Preços: CoinMetrics até 23/05/2026 e Kraken de 24/05 a 16/12/2026.

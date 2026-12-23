@@ -1,0 +1,73 @@
+{
+ "mesa": {
+  "final": 1087.9173755535326,
+  "retorno": 0.08791737555353252,
+  "queda": 0.08859039667114088,
+  "fechadas": 6,
+  "ganhas": 0,
+  "ordens": 16,
+  "abertas": 2,
+  "melhor": -12.220062233033971,
+  "pior": -19.98054600506059
+ },
+ "ousada": {
+  "final": 471.6643183533434,
+  "retorno": -0.5283356816466567,
+  "queda": 0.5634513904694505,
+  "fechadas": 6,
+  "ganhas": 0,
+  "ordens": 16,
+  "abertas": 2,
+  "melhor": -14.89122238878906,
+  "pior": -218.53603462990782
+ },
+ "dobro": {
+  "final": 1071.4722387664267,
+  "retorno": 0.07147223876642661,
+  "queda": 0.09695017163450537,
+  "fechadas": 6,
+  "ganhas": 0,
+  "ordens": 16,
+  "abertas": 2,
+  "melhor": -13.876438222584156,
+  "pior": -21.42196350129707
+ },
+ "segurar": {
+  "retorno": 0.3981154637824753,
+  "queda": 0.20396417310212456,
+  "sharpe": 2.4809502752565455
+ },
+ "sorte": {
+  "percentil": 0.562,
+  "mediana": 1079.4107427692938,
+  "sorteios": 1000
+ },
+ "criterios": {
+  "amostra": {
+   "texto": "Pelo menos 30 posições encerradas",
+   "passou": false
+  },
+  "lucro": {
+   "texto": "Termina no lucro depois de taxa e impacto",
+   "passou": true
+  },
+  "queda": {
+   "texto": "Queda máxima de até 30%",
+   "passou": true
+  },
+  "segurar": {
+   "texto": "Rende mais que comprar os 5 tokens e segurar",
+   "passou": false
+  },
+  "sorte": {
+   "texto": "Melhor que 95% das entradas em horários sorteados",
+   "passou": false
+  },
+  "custos": {
+   "texto": "Continua no lucro com o dobro da taxa",
+   "passou": true
+  }
+ },
+ "aprovado": false,
+ "codigo": "9bc025f2b5e67ea6"
+}

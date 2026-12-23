@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa XRPL</title>
+<meta name="claude:search" content="Painel da Mesa XRPL, um protótipo de agentes traders para o XRP Ledger. Reproduz dia a dia o backtest com preço real, mostra o voto de cada agente, os vetos do Risco, a comparação com só segurar XRP e os critérios que bloqueiam a mainnet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef7f1);--v:light-dark(#00804c,#2fd18b);--faixa:light-dark(#007a47,#0b5f3c);--nev:light-dark(#eafaf2,#0e2419);--r:light-dark(#c2261c,#ff8a7d);--h:light-dark(#62686a,#9fb3a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.n{font-family:'Space Grotesk',Inter,sans-serif;font-weight:500;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(24px,4vw,34px)}
+p{margin:0;max-width:66ch}.w{max-width:1100px;margin:auto;padding-inline:18px}.n{font-variant-numeric:tabular-nums}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border:1.5px solid currentColor;background:none;color:inherit;cursor:pointer;border-radius:4px}button:focus-visible,input:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{padding-block:32px 22px;display:grid;gap:12px}
+.mesa{background:var(--nev);padding-block:20px 26px}.mesa .w{display:grid;gap:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#play{background:var(--faixa);border-color:var(--faixa);color:#fff;min-width:118px}
+#pos{width:100%;height:44px;accent-color:var(--v);margin:0}
+.num{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.num div{font-size:14px;color:var(--h)}.num .n{display:block;font-size:clamp(21px,3.4vw,32px);color:var(--ink)}
+#g{display:block;width:100%;height:270px}
+.ag{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.ag div{font-size:14px;border-top:2px solid var(--ink);padding-top:8px}.ag b{display:block;font-size:16px}.ag i{display:block;height:8px;background:light-dark(#cfe9dc,#1d3d2c);margin:8px 0 4px}.ag i u{display:block;height:100%;background:var(--v);width:0}
+#log{list-style:none;margin:0;padding:0;font-size:14px;min-height:176px}#log li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:5px 0;border-bottom:1px solid light-dark(#cfe9dc,#1d3d2c)}.neg{color:var(--r)!important}
+@media(max-width:640px){.num{grid-template-columns:1fr 1fr}.ag{grid-template-columns:1fr 1fr}.ag div:last-child{grid-column:1/-1}}
+</style>
+<div class="w top"><h1>Na queda de 2026 a mesa perdeu menos que o XRP, mas ainda não merece dinheiro de verdade</h1>
+<p>Três agentes votam, o Chefe decide e o Risco pode vetar. Aqui você acompanha cada dia do teste com o preço real do XRP, começando com US$ 1.000 simulados.</p></div>
+<div class="mesa"><div class="w">
+<div class="ctl"><button id="play">Rodar</button><button data-p="inedito" aria-pressed="true">Mai a dez 2026</button><button data-p="validacao" aria-pressed="false">2023 a mai 2026</button></div>
+<div class="num"><div>Dia<span class="n" id="dia"></span></div><div>Mesa<span class="n" id="eq"></span></div><div>Só segurar XRP<span class="n" id="ho"></span></div><div>Em XRP agora<span class="n" id="ex"></span></div></div>
+<svg id="g" role="img" aria-label="Patrimônio da mesa comparado com só segurar XRP"></svg>
+<input type="range" id="pos" min="1" aria-label="Dia do teste">
+<div class="ag" id="ag"></div>
+<ul id="log" aria-label="Diário"></ul>
+</div></div>
+<style>
+.crit{padding-block:48px}.crit ul{list-style:none;margin:20px 0 0;padding:0}.crit li{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:14px;padding:13px 0;border-top:1px solid light-dark(#d5dbd8,#24392e);align-items:baseline}.crit li b{color:var(--v)}.crit li.f b{color:var(--r)}.crit li .n{font-size:20px;text-align:right}
+@media(max-width:640px){.crit li{grid-template-columns:92px minmax(0,1fr)}.crit li .n{grid-column:2;text-align:left}}
+.pt{background:var(--faixa);color:#fff;padding-block:40px}.pt .w{display:grid;gap:14px}
+.sup{padding-block:40px 60px;display:grid;gap:12px}
+</style>
+<section class="w crit"><h2>Reprovada em quatro de seis critérios</h2><p style="margin-top:10px">Os critérios foram definidos antes de ver o resultado. Todos precisam passar para a mainnet abrir.</p><ul id="cr"></ul></section>
+<section class="pt"><div class="w"><h2>As apostas não ganharam nem do acaso</h2><p id="ac"></p></div></section>
+<style>
+.liq{padding-block:52px;display:grid;gap:18px}.liq ul{list-style:none;margin:0;padding:0}
+.br li{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) 104px;gap:14px;align-items:center;padding:7px 0}.br i{display:block;height:20px;background:var(--h);border-radius:0 4px 4px 0}.br .eu{font-weight:600}.br .eu i{background:var(--v)}.br .n{font-size:20px;text-align:right;white-space:nowrap}
+@media(max-width:640px){.br li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.br i{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="w liq crit"><h2>Dar liquidez rendeu taxas, mas não pagou a queda do XRP</h2><p id="lt"></p>
+<p style="font-weight:600">Quanto sobrou de US$ 1.000 colocados em 30/01/2025, até 16/12/2026</p><ul class="br" id="lb"></ul><ul id="lc"></ul><p id="ln"></p></section>
+<section class="w sup"><h2>O que este teste supõe</h2><p>Uma decisão por dia, com dados até ontem. O teste da mesa usa taxa de 0,3% e US$ 2 milhões de cada lado do pool. Em 17 de dezembro de 2026 o pool real tinha taxa de 0,315% e cerca de US$ 1,6 milhão de cada lado. Preços da CoinMetrics até 23 de maio de 2026 e da Kraken depois disso. Resultado passado não garante resultado futuro.</p></section>
+<script>
+{const X=/*DADOS*/null,$=i=>document.getElementById(i),L=X.l,us=v=>'US$ '+Math.round(v).toLocaleString('pt-BR'),pc=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',dt=s=>s.split('-').reverse().join('/');
+let per='inedito',D=X.d[per],i=D.length,tm=0;
+const nomes=['Tendência','Reversão','Rebalanceador'];
+$('ag').innerHTML=nomes.map((n,k)=>`<div><b>${n}</b><i><u id="b${k}"></u></i><span id="v${k}"></span></div>`).join('')+'<div><b>Chefe</b><i><u id="b3"></u></i><span id="v3"></span></div><div><b>Risco</b><span id="ri"></span></div>';
+const V=L.validacao,N=L.inedito,H=L.segurar,val={lucro:pc(V.retorno),queda:pc(V.queda),segurar:V.sharpe.toFixed(2).replace('.',',')+' contra '+H.validacao.sharpe.toFixed(2).replace('.',','),sorte:'melhor que '+pc(L.sorte.percentil),custos:pc(L.taxa_dobrada.retorno),inedito:pc(N.retorno)};
+$('cr').innerHTML=Object.entries(L.criterios).map(([k,c])=>`<li class="${c.passou?'':'f'}"><b>${c.passou?'Passou':'Reprovou'}</b><span>${c.texto}</span><span class="n">${val[k]}</span></li>`).join('');
+$('ac').textContent=`Pegamos as mesmas apostas da mesa e trocamos as datas, ${L.sorte.sorteios} vezes. Quase todas as versões embaralhadas foram melhores. Entre 2023 e maio de 2026 a mesa rendeu ${pc(V.retorno)}, enquanto só segurar XRP rendeu ${pc(H.validacao.retorno)}. Na queda de maio a dezembro, ela perdeu ${pc(-N.retorno)} e o XRP perdeu ${pc(-H.inedito.retorno)}, principalmente porque ficou menos exposta.`;
+const Q=X.p,v=Q.vida,y=x=>x==null?'mais de 500%':pc(Math.exp(x)-1);
+$('lt').textContent=`Cada cota do pool XRP/RLUSD cresceu ${pc(Q.crescimento_por_lp)} desde a criação, cerca de ${y(Q.renda_anual)} ao ano em taxas. No mesmo período o XRP caiu ${pc(1-Q.preco[1]/Q.preco[0])}. Quem dá liquidez fica sempre com metade em XRP, então caiu junto.`;
+$('lb').innerHTML=[['Dólar parado',0],['Meio a meio, sem mexer',v.parada.retorno],['Liquidez no pool',v.lp.retorno,1],['Meio a meio, reequilibrando',v.metade.retorno],['Só XRP',v.segurar.retorno]].map(([n,r,e])=>`<li class="${e?'eu':''}"><span>${n}</span><i style="width:${(1+r)*100}%"></i><span class="n">${us(1000*(1+r))}</span></li>`).join('');
+$('lc').innerHTML=Object.entries(Q.criterios).map(([k,c])=>`<li class="${c.passou?'':'f'}"><b>${c.passou?'Passou':'Reprovou'}</b><span>${c.texto}</span><span class="n">precisa de ${y(Q.renda_minima[k])} ao ano</span></li>`).join('');
+$('ln').textContent=`Renda medida: ${y(Q.renda_anual)} ao ano, média da vida do pool. Ela vem de ${Q.fotos==1?'uma única foto do pool':Q.fotos+' fotos do pool'}${Q.fotos==1?', e a divisão ao longo do tempo é suposição':''}. O estudo não envia ordens.`;
+const txt=r=>r[8]?r[8]:r[5]==1?`Comprou ${us(r[6])} em XRP, ${r[7]}`:r[5]==2?`Vendeu ${us(r[6])} em XRP, ${r[7]}`:r[5]==3?`Risco: ${r[7]}`:'';
+function draw(){const s=$('g'),w=s.clientWidth,h=270,n=D.length,p0=D[0][1],ho=r=>1000*r[1]/p0;let mx=0,mn=1e9;for(const r of D){mx=Math.max(mx,r[2],ho(r));mn=Math.min(mn,r[2],ho(r))}
+const x=k=>k/(n-1)*(w-2)+1,y=v=>h-26-(v-mn)/(mx-mn)*(h-52),ln=f=>D.slice(0,i).map((r,k)=>(k?'L':'M')+x(k).toFixed(1)+' '+y(f(r)).toFixed(1)).join('');
+s.setAttribute('viewBox',`0 0 ${w} ${h}`);const y0=y(1000);
+s.innerHTML=`<path d="M0 ${y0}H${w}" stroke="var(--h)" stroke-dasharray="3 5" opacity=".6"/><path d="${ln(ho)}" fill="none" stroke="var(--h)" stroke-width="1.6"/><path d="${ln(r=>r[2])}" fill="none" stroke="var(--v)" stroke-width="3"/><g font-size="13" font-family="Inter,sans-serif" fill="var(--h)"><text x="0" y="14">${us(mx)}</text><text x="0" y="${h-6}">${us(mn)}</text><text x="${w}" y="${h-6}" text-anchor="end"><tspan fill="var(--v)" font-weight="600">mesa</tspan> e só segurar XRP (cinza)</text></g>`;
+const r=D[i-1];$('dia').textContent=dt(r[0]).replace(/20(\d\d)$/,'$1');$('eq').textContent=us(r[2]);$('ho').textContent=us(ho(r));$('ex').textContent=pc(r[3]);$('eq').classList.toggle('neg',r[2]<1000);$('ho').classList.toggle('neg',ho(r)<1000);
+[...r[4],r[9]].forEach((v,k)=>{$('b'+k).style.width=v*100+'%';$('v'+k).textContent='quer '+Math.round(v*100)+'% em XRP'});
+$('ri').textContent=r[10]?`mesa travada, faltam ${r[10]} dias`:r[5]==3?r[7]:'de olho, sem trava';$('ri').classList.toggle('neg',!!r[10]||r[5]==3);
+const o=[];for(let k=i-1;k>=0&&o.length<5;k--){const t=txt(D[k]);if(t)o.push(`<li><span>${dt(D[k][0]).replace(/20(\d\d)$/,'$1')}</span><span class="${D[k][8]||D[k][5]==3?'neg':''}">${t}</span></li>`)}$('log').innerHTML=o.join('');$('pos').value=i}
+const stop=()=>{clearInterval(tm);tm=0;$('play').textContent='Rodar'};
+const set=p=>{stop();per=p;D=X.d[p];i=D.length;$('pos').max=i;document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==p));draw()};
+$('play').onclick=()=>{if(tm)return stop();if(i>=D.length)i=1;$('play').textContent='Pausar';const st=Math.ceil(D.length/420);tm=setInterval(()=>{i=Math.min(D.length,i+st);draw();if(i>=D.length)stop()},70)};
+$('pos').oninput=e=>{stop();i=+e.target.value;draw()};document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>set(b.dataset.p));
+set('inedito');const ro=new ResizeObserver(draw);ro.observe($('g'))}
+</script></body></html>

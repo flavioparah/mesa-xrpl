@@ -1,0 +1,2 @@
+xrpl-py==5.2.2
+pytest
