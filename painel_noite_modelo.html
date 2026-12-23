@@ -48,7 +48,7 @@ const AG=[['Faro','procura altas','#9d8bff',['..L..','.L.L.','L...L','..Y..','..
 const cor2={W:'#f7efe0',K:'#120a18',O:'#f2a03d',F:'#f2a03d'},px=(G,f,x0=0,y0=0)=>G.map((l,y)=>[...l].map((c,x)=>f(c)?`<rect x="${x+x0}" y="${y+y0}" width="1.03" height="1.03" fill="${f(c)}"/>`:'').join('')).join('');
 const coruja=(c,a,on)=>`<svg viewBox="0 0 15 13" aria-hidden="true">${px(CO.map((l,y)=>on?l:y==3||y==5?l.replace(/W/g,'B'):y==4?l.replace(/[WK]/g,'K'):l),k=>k=='B'?c:k=='C'?'#ffffff55':cor2[k],0,1)}${px(a,k=>({L:'#fff',Y:'#f2dd9b'})[k],10,8)}</svg>`;
 $('ag').innerHTML=AG.map(([n,d,c,a],k)=>`<li id="a${k}"><div>${coruja(c,a,0)}</div><div><b>${n}</b><span id="m${k}">${d}</span></div></li>`).join('');
-const C0=P[0].p>0&&X.modo=='replay'?1000:P[0].p;let i=P.length,tm=0,foco=nk[0];
+const C0=1000;let i=P.length,tm=0,foco=nk[0];
 const linha=(a,x,y)=>a.map((v,k)=>v==null?'':(k&&a[k-1]!=null?'L':'M')+x(k).toFixed(1)+' '+y(v).toFixed(1)).join('');
 function preco(j){const s=$('g'),w=s.clientWidth,h=s.clientHeight,t=T[foco],a=Math.max(0,j-59),c=t.c.slice(a,j+1),v=t.v.slice(a,j+1),n=Math.max(c.length,30),ok=c.filter(x=>x!=null);if(!ok.length){s.innerHTML='';return}
 const mx=Math.max(...ok),mn=Math.min(...ok),k=w/n,x=q=>(q+.5)*k,y=q=>30+(mx-q)/(mx-mn||1)*(h-110),vm=Math.max(...v,1);let o='';

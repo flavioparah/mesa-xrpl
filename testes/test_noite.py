@@ -70,7 +70,9 @@ def test_ao_vivo_com_rede_falsa(monkeypatch, tmp_path):
     monkeypatch.setattr(N, "risco_emissor", lambda c: ""); monkeypatch.setattr(N, "taxa_amm", lambda *x: .003)
     monkeypatch.setattr(N.time, "sleep", lambda s: None); monkeypatch.setattr(N.time, "time", lambda: agora)
     M = N.olhar(agora); assert len(M[a]["c"]) == 50 and M[a]["c"][-1] == 1.06 and M[a]["v"][20] == 0 and M[a]["nome"] == "NORTH"
-    N.ao_vivo(tmp_path, 1); N.ao_vivo(tmp_path, 1)          # a segunda vez é um reinício
+    N.ao_vivo(tmp_path, 1); N.ao_vivo(tmp_path, 1)          # reinício na mesma vela: não decide de novo
+    assert len((tmp_path / "noite_diario.jsonl").read_text().splitlines()) == 1
+    monkeypatch.setattr(N.time, "time", lambda: agora + N.VELA); N.ao_vivo(tmp_path, 1)
     e = json.loads((tmp_path / "noite_estado.json").read_text())
     assert len(e["feitos"]) == 1 and a in e["pos"] and len((tmp_path / "noite_diario.jsonl").read_text().splitlines()) == 2
     h = (tmp_path / "noite/index.html").read_text(); X = json.loads(re.search(r"const X=(\{.*?\}),\$=", h).group(1)); t = X["tokens"]["NORTH"]

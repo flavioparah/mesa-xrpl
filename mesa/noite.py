@@ -347,6 +347,12 @@ def ao_vivo(saida, voltas=None):
         for k, v in json.loads(guarda.read_text()).items(): setattr(m, k, v)
     casa = saida / "noite/index.html"; casa.parent.mkdir(parents=True, exist_ok=True)
     if not casa.exists(): casa.write_text(ESPERA)
+    if diario.exists() and diario.stat().st_size:                    # reinício ou novo deploy
+        painel_vivo(saida); ultima = json.loads(diario.read_text().splitlines()[-1])["t"]
+        if ultima // VELA == time.time() // VELA:                    # já decidiu nesta vela: espera a próxima
+            print("Retomando. Próxima decisão na virada da vela de 4 horas.", flush=True)
+            if voltas is not None: return
+            time.sleep(VELA - time.time() % VELA + 120)
     n = 0
     while voltas is None or n < voltas:
         try:
