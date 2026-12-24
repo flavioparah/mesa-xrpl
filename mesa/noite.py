@@ -4,7 +4,7 @@
     Freio, Colheita                                      saem
     Escriba                                              anota tudo
 
-Este módulo não conhece carteira, não assina e não envia ordem. Nada aqui abre a mainnet.
+Este módulo não conhece carteira, não assina e não envia ordem. Quem repete as ordens na testnet é noite_rede.py. Nada aqui abre a mainnet.
 As regras e os critérios foram escritos antes da primeira rodada."""
 import csv
 import json
@@ -79,7 +79,7 @@ class Noite:
         rec = troca(q * preco, m["liq"], m.get("taxa") or self.regras.taxa)
         custo = p["custo"] * parte; self.caixa += rec
         p["qtd"] -= q; p["custo"] -= custo; p["ganho"] += rec - custo
-        self.feitos.append(dict(t=t, lado="venda", token=k, preco=preco, usd=rec, ganho=rec - custo, motivo=motivo))
+        self.feitos.append(dict(t=t, lado="venda", token=k, preco=preco, qtd=q, usd=rec, ganho=rec - custo, motivo=motivo))
         self.diz("Gatilho", f"vendeu {nome_usd(rec)}", k, rec >= custo)
         if parte == 1:
             self.fechados.append(dict(token=k, inicio=p["t"], fim=t, posto=p["posto"], ganho=p["ganho"])); del self.pos[k]
@@ -121,7 +121,7 @@ class Noite:
         preco = m["c"][-1]; q = troca(usd, m["liq"], m.get("taxa") or self.regras.taxa) / preco
         self.caixa -= usd
         self.pos[k] = dict(qtd=q, custo=usd, posto=usd, entrada=preco, topo=preco, ultimo=preco, colhido=False, ganho=0.0, t=t)
-        self.feitos.append(dict(t=t, lado="compra", token=k, preco=preco, usd=usd, ganho=None, motivo="sinal"))
+        self.feitos.append(dict(t=t, lado="compra", token=k, preco=preco, qtd=q, usd=usd, ganho=None, motivo="sinal"))
         self.diz("Gatilho", f"comprou {nome_usd(usd)}", k, True)
 
     def volta(self, t, M):
@@ -322,7 +322,7 @@ def painel_replay(destino, R, D, Do, h):
                          segurar=[round(x, 2) for x in h[1:]], laudo=R))
 
 
-def painel_vivo(saida):
+def painel_vivo(saida, rede=None):
     L = [json.loads(x) for x in (saida / "noite_diario.jsonl").read_text().splitlines()][-1080:]     # 180 dias
     N = {}
     for r in L: N.update(r["nomes"])
@@ -335,7 +335,22 @@ def painel_vivo(saida):
         return A[tipo].get(k, vazio) + [r.get(chave, {}).get(k, velhas.get(str(int(r["t"] // VELA * VELA)))) for r in L]
     T = {nome(k): dict(c=serie(k, "c", "precos"), v=serie(k, "v", "volumes"))
          for k in L[-1]["precos"]}
-    pagina(saida / "noite/index.html", dict(modo="papel", ini=len(A["ts"]), tokens=T, ts=A["ts"] + [r["t"] for r in L], passos=[passo(r, nome) for r in L]))
+    pagina(saida / "noite/index.html", dict(modo="papel", ini=len(A["ts"]), tokens=T, ts=A["ts"] + [r["t"] for r in L], passos=com_rede([passo(r, nome) for r in L], rede), rede=publico(rede)))
+
+
+def publico(rede):
+    return {k: v for k, v in rede.painel().items() if k != "reg"} if rede else None
+
+
+def com_rede(passos, rede):
+    """Põe em cada reunião e em cada ordem o código da transação na testnet."""
+    reg = rede.painel()["reg"] if rede else {}
+    for p in passos:
+        g = reg.get(str(p["t"]))
+        if g:
+            p["tx"] = g.get("ata", "")
+            for o, h in zip(p["od"], g["od"]): o.append(h)
+    return passos
 
 
 def guardar_antes(saida, M, agora):
@@ -360,19 +375,27 @@ ESPERA = """<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="
 <p>As corujas estão lendo o mercado pela primeira vez. Isso leva alguns minutos, e a página abre sozinha.</p>"""
 
 
-def ao_vivo(saida, voltas=None):
+def ao_vivo(saida, voltas=None, rede=None):
     """Uma volta por vela de 4h. Estado e diário ficam em disco, então reiniciar não apaga a carteira de papel."""
     guarda, diario = saida / "noite_estado.json", saida / "noite_diario.jsonl"; m = Noite()
     if guarda.exists():
         for k, v in json.loads(guarda.read_text()).items(): setattr(m, k, v)
+    def dormir(ate):                              # enquanto espera, põe a testnet em dia; se ela falhar, tenta a cada 10 minutos
+        em_dia = False
+        while rede and not em_dia:
+            em_dia = rede.sincronizar(m, diario.read_text().splitlines() if diario.exists() else []); painel_vivo(saida, rede)
+            if not em_dia:
+                if ate - time.time() <= 600: break
+                time.sleep(600)
+        if ate > time.time(): time.sleep(ate - time.time())
     casa = saida / "noite/index.html"; casa.parent.mkdir(parents=True, exist_ok=True)
     if not casa.exists(): casa.write_text(ESPERA)
     if diario.exists() and diario.stat().st_size:                    # reinício ou novo deploy
-        painel_vivo(saida); ultima = json.loads(diario.read_text().splitlines()[-1])["t"]
+        painel_vivo(saida, rede); ultima = json.loads(diario.read_text().splitlines()[-1])["t"]
         if ultima // VELA == time.time() // VELA:                    # já decidiu nesta vela: espera a próxima
             print("Retomando. Próxima decisão na virada da vela de 4 horas.", flush=True)
             if voltas is not None: return
-            time.sleep(VELA - time.time() % VELA + 120)
+            dormir(time.time() // VELA * VELA + VELA + 120)
     n = 0
     while voltas is None or n < voltas:
         try:
@@ -383,10 +406,10 @@ def ao_vivo(saida, voltas=None):
             completar_antes(saida, M, r["t"])
             with diario.open("a") as f: f.write(json.dumps(r, ensure_ascii=False) + "\n")
             tmp = guarda.with_suffix(".tmp"); tmp.write_text(json.dumps(dict(caixa=m.caixa, pos=m.pos, feitos=m.feitos, fechados=m.fechados))); tmp.replace(guarda)
-            painel_vivo(saida)
+            painel_vivo(saida, rede)
             print(time.strftime("%d/%m %H:%M"), nome_usd(r["patrimonio"]), "|", "; ".join(f"{e['a']}: {r['nomes'].get(e['t'], e['t'])} {e['x']}" for e in r["eventos"]), flush=True)
         except Exception as ex:                  # rede fora: anota, mantém a carteira e tenta em 10 minutos
             print(time.strftime("%d/%m %H:%M"), f"sem leitura: {type(ex).__name__}: {ex}", flush=True); time.sleep(600)
             n += 1; continue
         n += 1
-        if voltas is None or n < voltas: time.sleep(VELA - time.time() % VELA + 120)
+        dormir(time.time() // VELA * VELA + VELA + 120 if voltas is None or n < voltas else 0)

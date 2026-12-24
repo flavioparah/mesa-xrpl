@@ -74,7 +74,11 @@ elif a.cmd == "noite":
     from . import noite
     SAIDA.mkdir(exist_ok=True)
     if a.passo == "vivo":
-        noite.ao_vivo(SAIDA, a.voltas)
+        rede = None
+        if os.environ.get("MESA_TESTNET") == "sim":              # repete as ordens na testnet, com dinheiro de teste
+            from .noite_rede import Rede
+            rede = Rede(SAIDA)
+        noite.ao_vivo(SAIDA, a.voltas, rede)
     else:
         R, D, Do, h = noite.laudo(); gravar("laudo_noite.json", R); noite.painel_replay(SAIDA / "painel_noite.html", R, D, Do, h)
 elif a.cmd == "lp":

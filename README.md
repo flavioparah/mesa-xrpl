@@ -59,7 +59,8 @@ troca essa foto pela série desde a criação do pool.
 
 ## Mesa da Noite
 
-Oito agentes caçam tokens do XRP Ledger em papel: preço real, dinheiro de mentira. `mesa/noite.py` não conhece carteira nem assina.
+Oito agentes caçam tokens do XRP Ledger com preço real e dinheiro de mentira. `mesa/noite.py` não conhece carteira nem assina.
+No Coolify, `mesa/noite_rede.py` repete cada ordem na **testnet** (veja abaixo).
 
 | Agente | Papel |
 |---|---|
@@ -78,7 +79,7 @@ python -m mesa noite replay     # velas reais de 5 tokens, grava saida/laudo_noi
 ```
 
 No Coolify: New Resource, repositório Git, Build Pack "Docker Compose", arquivo `/docker-compose.yml`. No serviço `noite`,
-ponha o domínio com a porta interna, como `https://mesa.seudominio.com:8088`. Não precisa de variável nem de chave.
+ponha o domínio com a porta interna, como `https://mesa.seudominio.com:8088`. Não precisa configurar variável nem chave.
 A carteira de papel fica no volume `noite-dados` e sobrevive a novos deploys. Quem tiver o endereço vê o painel.
 
 Para ver o painel da VPS no seu computador: `ssh -L 8088:127.0.0.1:8088 usuario@sua-vps` e abra http://localhost:8088.
@@ -87,6 +88,18 @@ O laudo do replay está **reprovado** e não conta para a trava da mainnet. Limi
 Preços: GeckoTerminal, 23/12/2026.
 
 O XRP também é acompanhado e negociado em papel, com as mesmas regras das outras moedas. O preço vem do pool XRP/RLUSD.
+
+### Registro na testnet
+
+Com `MESA_TESTNET=sim` (já ligado no `docker-compose.yml`), a mesa cria duas contas de teste na torneira pública:
+
+- **mesa**: começa com o mesmo saldo da carteira de papel e envia as ordens
+- **mercado**: emite cópias de teste das moedas e do dólar, e oferece o preço real de cada ordem
+
+Cada compra ou venda é um `OfferCreate` executado na DEX da testnet. Cada reunião deixa uma ata num memo, com o SHA-256 da linha
+do diário. Os links para testnet.xrpl.org aparecem no painel. Isso prova execução e registro, não lucro nem liquidez: a contraparte
+é nossa. Se a rede cair, a fila espera. Se a testnet for zerada, a mesa cria contas novas e os registros antigos somem.
+As sementes de teste ficam em `saida/noite_testnet.json`, fora do Git e fora do painel. Nunca use essas contas na mainnet.
 
 ## Trava da mainnet
 
