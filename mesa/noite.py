@@ -317,7 +317,7 @@ def painel_replay(destino, R, D, Do, h):
 
 
 def painel_vivo(saida):
-    L = [json.loads(x) for x in (saida / "noite_diario.jsonl").read_text().splitlines()][-540:]     # 90 dias
+    L = [json.loads(x) for x in (saida / "noite_diario.jsonl").read_text().splitlines()][-1080:]     # 180 dias
     N = {}
     for r in L: N.update(r["nomes"])
     vistos = list(N.values()); nome = lambda k: k and (N.get(k, k) if vistos.count(N.get(k)) < 2 else f"{N[k]} {k.split('.')[1][:5]}")
