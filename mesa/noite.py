@@ -271,28 +271,34 @@ def taxa_amm(cod, emissor):
     return r["amm"]["trading_fee"] / 1e5 if "amm" in r else None
 
 
+XRP = "XRP"                                     # a moeda da própria rede: comprada com RLUSD, no maior pool do ledger
+POOL_XRP = "524C555344000000000000000000000000000000.rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De_XRP"
+
+
 def olhar(agora, guardados=(), limite=12, pausa=2.5):
     """Uma leitura do mercado. Usa só velas já fechadas; o preço da ordem é o atual."""
     P = {p["attributes"]["address"]: p["attributes"] for p in baixar(f"{GT}/pools?page=1&sort=h24_volume_usd_desc")["data"]}
-    falta = [a for a in guardados if a not in P]
+    falta = [a for a in dict.fromkeys([POOL_XRP, *guardados]) if a != XRP and a not in P]
     if falta:
         P.update({p["attributes"]["address"]: p["attributes"] for p in baixar(f"{GT}/pools/multi/{','.join(falta)}")["data"]})
     bons = [a for a in P if a.endswith("_XRP") and moeda(a.split(".")[0]) not in ESTAVEIS]
     M = {}
-    for a in dict.fromkeys([*guardados, *bons[:limite]]):
+    if POOL_XRP in P: P[XRP] = P[POOL_XRP]
+    for a in dict.fromkeys([XRP, *guardados, *bons[:limite]]):        # o XRP entra sempre, sem tirar a vaga de ninguém
         if a not in P: continue
+        eh_xrp = a == XRP; pool = POOL_XRP if eh_xrp else a; lado = "&token=quote" if eh_xrp else ""
         time.sleep(pausa)                        # o plano grátis aceita poucos pedidos por minuto
-        L = baixar(f"{GT}/pools/{urllib.parse.quote(a, safe='._')}/ohlcv/hour?aggregate=4&limit={HIST + 10}")["data"]["attributes"]["ohlcv_list"]
+        L = baixar(f"{GT}/pools/{urllib.parse.quote(pool, safe='._')}/ohlcv/hour?aggregate=4&limit={HIST + 10}{lado}")["data"]["attributes"]["ohlcv_list"]
         L = sorted(x for x in L if x[0] + VELA <= agora)
         if len(L) < 2: continue
         V = {x[0]: x for x in L}; c, v, ult = [], [], L[0][4]
         for t in range(L[0][0], int(agora // VELA) * VELA, VELA):       # vela sem negócio: preço anterior, volume zero
             ult = V[t][4] if t in V else ult; c.append(ult); v.append(V[t][5] if t in V else 0.0)
-        cod, resto = a.split(".", 1); emissor = resto[:-4]; p = P[a]
-        c[-1] = float(p["base_token_price_usd"])
+        cod, resto = pool.split(".", 1); emissor = resto[:-4]; p = P[a]
+        c[-1] = float(p["quote_token_price_usd" if eh_xrp else "base_token_price_usd"])
         nasceu = time.mktime(time.strptime(p["pool_created_at"], "%Y-%m-%dT%H:%M:%SZ"))
         M[a] = dict(c=c, v=v, liq=float(p["reserve_in_usd"] or 0), idade=(agora - nasceu) / 86400, taxa=taxa_amm(cod, emissor),
-                    risco=lambda e=emissor: risco_emissor(e), nome=moeda(cod))
+                    risco="" if eh_xrp else lambda e=emissor: risco_emissor(e), nome=XRP if eh_xrp else moeda(cod))   # XRP não tem emissor
     return M
 
 
@@ -324,7 +330,10 @@ def painel_vivo(saida):
     # velas de antes da primeira volta, para o gráfico não nascer vazio
     A = json.loads((saida / "noite_antes.json").read_text()) if (saida / "noite_antes.json").exists() else dict(ts=[], c={}, v={})
     vazio = [None] * len(A["ts"])
-    T = {nome(k): dict(c=A["c"].get(k, vazio) + [r["precos"].get(k) for r in L], v=A["v"].get(k, vazio) + [r.get("volumes", {}).get(k) for r in L])
+    def serie(k, tipo, chave):                    # moeda que entrou depois: completa as reuniões antigas com as velas dela
+        velhas = A.get("depois", {}).get(k, {}).get(tipo, {})
+        return A[tipo].get(k, vazio) + [r.get(chave, {}).get(k, velhas.get(str(int(r["t"] // VELA * VELA)))) for r in L]
+    T = {nome(k): dict(c=serie(k, "c", "precos"), v=serie(k, "v", "volumes"))
          for k in L[-1]["precos"]}
     pagina(saida / "noite/index.html", dict(modo="papel", ini=len(A["ts"]), tokens=T, ts=A["ts"] + [r["t"] for r in L], passos=[passo(r, nome) for r in L]))
 
@@ -333,6 +342,17 @@ def guardar_antes(saida, M, agora):
     n = HIST; completa = lambda x: ([None] * n + x[:-1])[-n:]
     (saida / "noite_antes.json").write_text(json.dumps(dict(ts=[int(agora // VELA - n + i) * VELA for i in range(n)],
                                                             c={k: completa(m["c"]) for k, m in M.items()}, v={k: completa(m["v"]) for k, m in M.items()})))
+
+
+def completar_antes(saida, M, agora):
+    """Uma moeda nova na lista ganha o passado que as outras já têm no gráfico."""
+    arq = saida / "noite_antes.json"; A = json.loads(arq.read_text()); novas = [k for k in M if k not in A["c"]]
+    for k in novas:
+        m = M[k]; n = len(m["c"]); fecho = int(agora // VELA) * VELA      # a última vela já traz o preço de agora: fica fora
+        S = {t: {str(fecho - (n - 1 - i) * VELA): m[t][i] for i in range(n - 1)} for t in "cv"}
+        for t in "cv": A[t][k] = [S[t].get(str(x)) for x in A["ts"]]
+        A.setdefault("depois", {})[k] = S
+    if novas: arq.write_text(json.dumps(A))
 
 
 ESPERA = """<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="20">
@@ -360,6 +380,7 @@ def ao_vivo(saida, voltas=None):
             r["nomes"] = {k: x["nome"] for k, x in M.items()}; r["precos"] = {k: x["c"][-1] for k, x in M.items()}
             r["volumes"] = {k: x["v"][-1] for k, x in M.items()}
             if not (saida / "noite_antes.json").exists(): guardar_antes(saida, M, r["t"])
+            completar_antes(saida, M, r["t"])
             with diario.open("a") as f: f.write(json.dumps(r, ensure_ascii=False) + "\n")
             tmp = guarda.with_suffix(".tmp"); tmp.write_text(json.dumps(dict(caixa=m.caixa, pos=m.pos, feitos=m.feitos, fechados=m.fechados))); tmp.replace(guarda)
             painel_vivo(saida)

@@ -83,3 +83,27 @@ def test_nao_assina_nem_conta_para_a_mainnet(tmp_path):
     assert not re.search(r"import.*(xrpl|Wallet)|MESA_SEMENTE|submit", Path(N.__file__).read_text())
     (tmp_path / "laudo_noite.json").write_text(json.dumps(dict(aprovado=True, codigo=travas.impressao(), criterios={})))
     assert len(travas.pendencias({}, tmp_path)) == 5
+
+
+def test_xrp_entra_na_lista_e_ganha_passado(monkeypatch, tmp_path):
+    H, urls = N.VELA, []; base = 1_798_056_000 // H * H; hora = [base + 60.0]
+    def pool(a, b, q): return dict(attributes=dict(address=a, base_token_price_usd=b, quote_token_price_usd=q, reserve_in_usd="3000000", pool_created_at="2024-08-08T00:00:00Z"))
+    outro = "ABC.rEmissor_XRP"
+    def baixar(u):
+        urls.append(u)
+        if "ohlcv" not in u: return dict(data=[pool(N.POOL_XRP, "1.0", "0.77"), pool(outro, "2.0", "0.77")])
+        fim = int(hora[0] // H) * H; x = "token=quote" in u
+        return dict(data=dict(attributes=dict(ohlcv_list=[[fim - H * i, 1, 1, 1, (.5 if x else 2) + ((fim - H * i - base) // H) * .001, 9000] for i in range(1, 53)])))
+    monkeypatch.setattr(N, "baixar", baixar); monkeypatch.setattr(N, "taxa_amm", lambda *a: .003); monkeypatch.setattr(N, "risco_emissor", lambda c: "x")
+    monkeypatch.setattr(N.time, "sleep", lambda s: None); monkeypatch.setattr(N.time, "time", lambda: hora[0])
+    M = N.olhar(hora[0], ("XRP",)); assert list(M) == ["XRP", outro] and M["XRP"]["c"][-1] == .77 and M["XRP"]["risco"] == "" and M["XRP"]["nome"] == "XRP"
+    assert not any("multi" in u for u in urls) and sum("token=quote" in u for u in urls) == 1
+    # mesa que já rodava sem o XRP, como a da VPS
+    velho = N.olhar
+    monkeypatch.setattr(N, "olhar", lambda *a, **k: {x: m for x, m in velho(*a, **k).items() if x != "XRP"}); N.ao_vivo(tmp_path, 1)
+    hora[0] += H; N.ao_vivo(tmp_path, 1)
+    monkeypatch.setattr(N, "olhar", velho); hora[0] += H; N.ao_vivo(tmp_path, 1)
+    X = json.loads(re.search(r"const X=(\{.*?\}),\$=", (tmp_path / "noite/index.html").read_text()).group(1)); c = X["tokens"]["XRP"]["c"]; d = X["tokens"]["ABC"]["c"]
+    assert list(X["tokens"])[0] == "XRP" and len(c) == len(d) == N.HIST + 3 and None not in c[-40:] and c[-1] == .77
+    # mesmas velas nas mesmas posições: a diferença entre as duas séries é constante no passado
+    assert {round(b - a, 6) for a, b in zip(c[5:N.HIST], d[5:N.HIST])} == {1.5} and c[N.HIST] == pytest.approx(c[N.HIST - 1] + 0, abs=.0011)

@@ -86,6 +86,8 @@ O laudo do replay está **reprovado** e não conta para a trava da mainnet. Limi
 (o que favorece quem segurou), liquidez de hoje aplicada ao passado e saída conferida a cada 4 horas.
 Preços: GeckoTerminal, 23/12/2026.
 
+O XRP também é acompanhado e negociado em papel, com as mesmas regras das outras moedas. O preço vem do pool XRP/RLUSD.
+
 ## Trava da mainnet
 
 Só liga com os dois laudos aprovados pela mesma versão do código e com estas variáveis no servidor:
