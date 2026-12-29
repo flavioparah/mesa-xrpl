@@ -63,7 +63,7 @@ t.add_argument("--intervalo", type=float, default=2); t.add_argument("--inicio",
 l = s.add_parser("lp", help="estudo de provedor de liquidez: só lê, não envia ordem")
 l.add_argument("passo", choices=["medir", "laudo"]); l.add_argument("--dias", type=float, default=7)
 o = s.add_parser("noite", help="oito agentes em papel: preço real, dinheiro de mentira, sem carteira")
-o.add_argument("passo", choices=["replay", "vivo"]); o.add_argument("--voltas", type=int)
+o.add_argument("passo", choices=["replay", "vivo", "dupla"]); o.add_argument("--voltas", type=int)
 s.add_parser("mainnet", help="só liga se todas as travas passarem")
 a = ap.parse_args()
 if a.cmd == "backtest":
@@ -73,11 +73,14 @@ elif a.cmd == "mainnet":
 elif a.cmd == "noite":
     from . import noite
     SAIDA.mkdir(exist_ok=True)
-    if a.passo == "vivo":
-        rede = None
+    if a.passo in ("vivo", "dupla"):
+        rede = None; casa = SAIDA if a.passo == "vivo" else SAIDA / "mesa2"; casa.mkdir(exist_ok=True)
         if os.environ.get("MESA_TESTNET") == "sim":              # repete as ordens na testnet, com dinheiro de teste
             from .noite_rede import Rede
-            rede = Rede(SAIDA)
+            rede = Rede(casa)
+        if a.passo == "dupla":
+            from . import noite_dois
+            noite_dois.ao_vivo(SAIDA, rede)
         noite.ao_vivo(SAIDA, a.voltas, rede)
     else:
         R, D, Do, h = noite.laudo(); gravar("laudo_noite.json", R); noite.painel_replay(SAIDA / "painel_noite.html", R, D, Do, h)

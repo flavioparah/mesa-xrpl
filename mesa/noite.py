@@ -309,10 +309,10 @@ def passo(r, n=lambda k: k):
                 od=[[o["lado"], n(o["token"]), round(o["usd"], 2), None if o["ganho"] is None else round(o["ganho"], 2)] for o in r["ordens"]])
 
 
-def pagina(destino, X):
+def pagina(destino, X, modelo="painel_noite_modelo.html"):
     d = json.dumps(X, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text((RAIZ / "painel_noite_modelo.html").read_text().replace("/*DADOS*/null", d))
+    destino.write_text((RAIZ / modelo).read_text().replace("/*DADOS*/null", d))
 
 
 def painel_replay(destino, R, D, Do, h):
@@ -323,6 +323,10 @@ def painel_replay(destino, R, D, Do, h):
 
 
 def painel_vivo(saida, rede=None):
+    pagina(saida / "noite/index.html", dados_vivo(saida, rede))
+
+
+def dados_vivo(saida, rede=None):
     L = [json.loads(x) for x in (saida / "noite_diario.jsonl").read_text().splitlines()][-1080:]     # 180 dias
     N = {}
     for r in L: N.update(r["nomes"])
@@ -335,7 +339,16 @@ def painel_vivo(saida, rede=None):
         return A[tipo].get(k, vazio) + [r.get(chave, {}).get(k, velhas.get(str(int(r["t"] // VELA * VELA)))) for r in L]
     T = {nome(k): dict(c=serie(k, "c", "precos"), v=serie(k, "v", "volumes"))
          for k in L[-1]["precos"]}
-    pagina(saida / "noite/index.html", dict(modo="papel", ini=len(A["ts"]), tokens=T, ts=A["ts"] + [r["t"] for r in L], passos=com_rede([passo(r, nome) for r in L], rede), rede=publico(rede)))
+    return dict(modo="papel", ini=len(A["ts"]), tokens=T, ts=A["ts"] + [r["t"] for r in L], passos=com_rede([passo(r, nome) for r in L], rede), rede=publico(rede))
+
+
+def deixar_leitura(saida, M, t):
+    """A Mesa 2 decide com esta mesma leitura. Se algo falhar aqui, a Mesa 1 nem percebe."""
+    try:
+        d = dict(t=t, M={k: {x: y for x, y in m.items() if x != "risco"} for k, m in M.items()})
+        tmp = saida / "noite_leitura.tmp"; tmp.write_text(json.dumps(d)); tmp.replace(saida / "noite_leitura.json")
+    except Exception as ex:
+        print(f"leitura para a mesa 2 não gravada: {type(ex).__name__}: {ex}", flush=True)
 
 
 def publico(rede):
@@ -406,7 +419,7 @@ def ao_vivo(saida, voltas=None, rede=None):
             completar_antes(saida, M, r["t"])
             with diario.open("a") as f: f.write(json.dumps(r, ensure_ascii=False) + "\n")
             tmp = guarda.with_suffix(".tmp"); tmp.write_text(json.dumps(dict(caixa=m.caixa, pos=m.pos, feitos=m.feitos, fechados=m.fechados))); tmp.replace(guarda)
-            painel_vivo(saida, rede)
+            deixar_leitura(saida, M, r["t"]); painel_vivo(saida, rede)
             print(time.strftime("%d/%m %H:%M"), nome_usd(r["patrimonio"]), "|", "; ".join(f"{e['a']}: {r['nomes'].get(e['t'], e['t'])} {e['x']}" for e in r["eventos"]), flush=True)
         except Exception as ex:                  # rede fora: anota, mantém a carteira e tenta em 10 minutos
             print(time.strftime("%d/%m %H:%M"), f"sem leitura: {type(ex).__name__}: {ex}", flush=True); time.sleep(600)

@@ -5,6 +5,8 @@ saida/estado_mainnet.json
 __pycache__
 saida/noite
 saida/noite_estado.json
+saida/noite_leitura.*
+saida/mesa2/
 saida/noite_testnet.*
 saida/noite_diario.jsonl
 saida/noite_antes.json

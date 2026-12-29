@@ -11,6 +11,7 @@ p{margin:0;max-width:68ch}.w{max-width:1200px;margin:auto;padding-inline:16px}.n
 button{font:600 16px Sora,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--lua);color:#1a1022;cursor:pointer}:focus-visible{outline:3px solid var(--b);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<div id="placar"></div>
 <style>
 .top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;padding-block:22px 14px}.top h1{font-size:22px;color:var(--lua);margin-right:auto;align-self:start}
 #eq{display:block;font-size:clamp(46px,9vw,84px)}.sub{font-size:14px;color:var(--h)}.sim{flex-basis:100%;font-size:14px;color:var(--h)}
@@ -136,5 +137,6 @@ const cr=Object.entries(L.criterios),nf=cr.filter(c=>!c[1].passou).length,val={a
 $('t3').textContent=`Reprovada em ${nf} de ${cr.length} critérios`;$('cr').innerHTML=cr.map(([k,c])=>`<li class="${c.passou?'':'f'}"><b>${c.passou?'Passou':'Reprovou'}</b><span>${c.texto}</span><span class="n">${val[k]}</span></li>`).join('')}
 draw();const ro=new ResizeObserver(()=>{const j=i-1+X.ini;preco(j);saldo()});ro.observe($('g'));
 if(X.modo=='replay'&&!matchMedia('(prefers-reduced-motion:reduce)').matches){i=1;go()}
+if(X.modo!='replay'){const s=document.createElement('script');s.src='placar.js';document.body.append(s)}
 if(X.modo!='replay')setInterval(()=>{if(!falando&&!tm)location.reload()},9e5)}
 </script></body></html>

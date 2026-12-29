@@ -101,6 +101,19 @@ do diário. Os links para testnet.xrpl.org aparecem no painel. Isso prova execu�
 é nossa. Se a rede cair, a fila espera. Se a testnet for zerada, a mesa cria contas novas e os registros antigos somem.
 As sementes de teste ficam em `saida/noite_testnet.json`, fora do Git e fora do painel. Nunca use essas contas na mainnet.
 
+## Mesa 2
+
+Roda ao lado da Mesa 1, no mesmo contêiner e em outro processo (`mesa/noite_dois.py`), com US$ 1.000, diário e carteira de teste próprios
+em `saida/mesa2/`. Decide com a mesma leitura de mercado da Mesa 1 (`saida/noite_leitura.json`). Se cair, volta sozinha e a Mesa 1 não sente.
+Regras fixadas em 29/12/2026, antes da primeira reunião:
+
+1. Freio de plantão: confere o preço a cada 10 minutos e só vende se uma segunda leitura, um minuto depois, confirmar
+2. Faro deixa passar moeda que subiu em 24h mais que o dobro da variação típica dela
+3. Só olha moeda com pelo menos US$ 25 mil no pool e negócios em 3 das últimas 6 velas
+
+O resto é igual à Mesa 1. São três mudanças juntas: a comparação mostra se o conjunto ajuda, não qual delas ajudou.
+O placar (`placar.js`) compara as duas mesas e "XRP parado" a partir da primeira reunião da Mesa 2. Página: `/mesa2.html`.
+
 ## Trava da mainnet
 
 Só liga com os dois laudos aprovados pela mesma versão do código e com estas variáveis no servidor:
