@@ -137,6 +137,6 @@ const cr=Object.entries(L.criterios),nf=cr.filter(c=>!c[1].passou).length,val={a
 $('t3').textContent=`Reprovada em ${nf} de ${cr.length} critérios`;$('cr').innerHTML=cr.map(([k,c])=>`<li class="${c.passou?'':'f'}"><b>${c.passou?'Passou':'Reprovou'}</b><span>${c.texto}</span><span class="n">${val[k]}</span></li>`).join('')}
 draw();const ro=new ResizeObserver(()=>{const j=i-1+X.ini;preco(j);saldo()});ro.observe($('g'));
 if(X.modo=='replay'&&!matchMedia('(prefers-reduced-motion:reduce)').matches){i=1;go()}
-if(X.modo!='replay'){const s=document.createElement('script');s.src='placar.js';document.body.append(s)}
+if(X.modo!='replay'){const s=document.createElement('script');s.src='placar.js?v=3';document.body.append(s)}
 if(X.modo!='replay')setInterval(()=>{if(!falando&&!tm)location.reload()},9e5)}
 </script></body></html>
