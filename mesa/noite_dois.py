@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 from . import noite as N
 from .noite import HIST, VELA, XRP, Noite, Regras
+from .placar import linhas, placar
 from .validacao import RAIZ
 
 PLANTAO = 600
@@ -82,10 +83,6 @@ def gravar(arq, d):
     t = arq.with_suffix(".tmp"); t.write_text(json.dumps(d, ensure_ascii=False)); t.replace(arq)
 
 
-def linhas(arq):
-    return [json.loads(x) for x in arq.read_text().splitlines()] if arq.exists() else []
-
-
 def precos_agora(tokens):
     """Preço e liquidez de agora: um pedido só, qualquer que seja o número de moedas."""
     pools = [N.POOL_XRP, *(k for k in tokens if k != XRP)]; S = {}
@@ -140,17 +137,7 @@ class Dupla:
 
     # ---------- o que a página mostra ----------
     def placar(self):
-        """As duas mesas e o XRP parado, todos com US$ 1.000 na primeira reunião da Mesa 2."""
-        D = linhas(self.diario); X = dict(vigia=self.visto, ts=[], m1=[], m2=[], xrp=[])
-        if D:
-            t0 = D[0]["t"]; um = [(r["t"], r["patrimonio"]) for r in linhas(self.saida / "noite_diario.jsonl")]
-            em = lambda t: next((p for q, p in reversed(um) if q <= t), 1000.0)
-            x0, p0 = D[0]["precos"][XRP], em(t0); xrp = x0; salto = max(1, len(D) // 400 + 1)
-            for n, r in enumerate(D):
-                xrp = r["precos"].get(XRP, xrp)
-                if n % salto and n != len(D) - 1: continue
-                X["ts"].append(r["t"]); X["m1"].append(round(1000 * em(r["t"]) / p0, 2)); X["m2"].append(round(r["patrimonio"], 2)); X["xrp"].append(round(1000 * xrp / x0, 2))
-        gravar(self.pub / "placar.json", X)
+        placar(self.saida, self.visto)
 
     def painel(self):
         L = linhas(self.diario)[-1080:]; casa = self.pub / "mesa2.html"

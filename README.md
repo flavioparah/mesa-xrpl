@@ -114,6 +114,20 @@ Regras fixadas em 29/12/2026, antes da primeira reunião:
 O resto é igual à Mesa 1. São três mudanças juntas: a comparação mostra se o conjunto ajuda, não qual delas ajudou.
 O placar (`placar.js`) compara as duas mesas e "XRP parado" a partir da primeira reunião da Mesa 2. Página: `/mesa2.html`.
 
+## Mesa 3: a dos picos
+
+Só XRP contra RLUSD, em velas de 15 minutos (`mesa/picos.py`, dados em `saida/mesa3/`, página `/mesa3.html`), em processo próprio.
+Regras fixadas em 29/12/2026, antes da primeira ordem. A frequência saiu de um passeio aleatório, sem olhar lucro.
+
+- Compra com ordem no livro, 0,7% (ou uma oscilação típica de 4h) abaixo da média de 4 horas. Venda com ordem no livro, 1% acima
+- Corte em 1,5% e prazo de 12 horas, a mercado, pagando a taxa do pool. 30% do dinheiro por vez
+- Fica fora em queda de mais de 5% no dia, hora parada, depois de 4 compras ou 2 perdas no dia
+
+Ordem no livro paga só a taxa da rede (0,00001 XRP), não a do pool XRP/RLUSD (0,315% em 29/12/2026). A dúvida é se ela seria atendida:
+a simulação só aceita quando o preço passa 0,1% além da ordem, com volume de 3 vezes o tamanho dela. Isso ainda é uma aproximação.
+Na testnet, cada compra e venda atendida é repetida contra a nossa conta "mercado". Empata com cerca de 64% de acerto.
+O placar zera todas as mesas em US$ 1.000 no momento em que a mais nova começa (`mesa/placar.py`).
+
 ## Trava da mainnet
 
 Só liga com os dois laudos aprovados pela mesma versão do código e com estas variáveis no servidor:
