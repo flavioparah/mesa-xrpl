@@ -187,7 +187,9 @@ class Picos:
 
 
 def ao_vivo(saida, rede=None):
-    d = Picos(saida, rede); t = N.taxa_amm(*N.POOL_XRP[:-4].split(".")); d.m.taxa = t or d.m.taxa; d.painel()
+    d = Picos(saida, rede); d.painel()
+    try: d.m.taxa = N.taxa_amm(*N.POOL_XRP[:-4].split(".")) or d.m.taxa
+    except Exception as ex: print(f"mesa 3: taxa do pool não consultada, uso {pc(d.m.taxa, 3)} ({type(ex).__name__})", flush=True)
     print(f"Mesa 3 pronta. Taxa do pool XRP/RLUSD: {pc(d.m.taxa, 3)}", flush=True)
     while True:
         try: d.passo(); time.sleep(20)
