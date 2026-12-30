@@ -9,6 +9,14 @@ def linhas(arq):
     return [json.loads(x) for x in arq.read_text().splitlines()] if arq.exists() else []
 
 
+def dose(L, t0=0, preco=lambda r: r["precos"].get(XRP)):
+    """US$ 1.000 com a mesma fração média em XRP, comprada no começo e parada. É a comparação justa: mesmo risco, zero decisão."""
+    L = [r for r in L if r["t"] >= t0]; P = [x for x in map(preco, L) if x]
+    if len(L) < 2 or not P: return 1000.0
+    f = sum(sum(p["vale"] for p in a.get("pos", {}).values()) / a["patrimonio"] * (b["t"] - a["t"]) for a, b in zip(L, L[1:])) / (L[-1]["t"] - L[0]["t"])
+    return 1000 * (1 + f * (P[-1] / P[0] - 1))
+
+
 def placar(saida, vigia=None):
     um, dois, tres = (linhas(saida / p / "noite_diario.jsonl") for p in ("", "mesa2", "mesa3")); arq = saida / "noite/placar.json"
     if vigia is None:
@@ -26,4 +34,6 @@ def placar(saida, vigia=None):
             for t in ts:
                 while j < len(S) and S[j][0] <= t: v = S[j][1]; j += 1
                 base = base or v; X[k].append(round(1000 * v / base, 2))
+        S = series["xrp"]; em = lambda r: next((p for t, p in reversed(S) if t <= r["t"]), S[0][1])
+        X["dose"] = {k: round(dose(L, t0, em), 2) for k, L in dict(m1=um, m2=dois, m3=tres).items() if L}
     tmp = arq.with_name(f"placar.{os.getpid()}.tmp"); tmp.write_text(json.dumps(X)); tmp.replace(arq)

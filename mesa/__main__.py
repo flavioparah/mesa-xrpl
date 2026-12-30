@@ -63,7 +63,7 @@ t.add_argument("--intervalo", type=float, default=2); t.add_argument("--inicio",
 l = s.add_parser("lp", help="estudo de provedor de liquidez: só lê, não envia ordem")
 l.add_argument("passo", choices=["medir", "laudo"]); l.add_argument("--dias", type=float, default=7)
 o = s.add_parser("noite", help="oito agentes em papel: preço real, dinheiro de mentira, sem carteira")
-o.add_argument("passo", choices=["replay", "vivo", "dupla", "picos"]); o.add_argument("--voltas", type=int)
+o.add_argument("passo", choices=["replay", "vivo", "dupla", "picos", "passado"]); o.add_argument("--voltas", type=int)
 s.add_parser("mainnet", help="só liga se todas as travas passarem")
 a = ap.parse_args()
 if a.cmd == "backtest":
@@ -73,7 +73,13 @@ elif a.cmd == "mainnet":
 elif a.cmd == "noite":
     from . import noite
     SAIDA.mkdir(exist_ok=True)
-    if a.passo in ("vivo", "dupla", "picos"):
+    if a.passo == "passado":
+        from . import picos_passado
+        picos_passado.principal(SAIDA / "mesa3")
+    elif a.passo in ("vivo", "dupla", "picos"):
+        if a.passo == "picos":
+            from . import picos
+            (SAIDA / "mesa3").mkdir(exist_ok=True); picos.arquivar(SAIDA / "mesa3")
         rede = None; casa = SAIDA / dict(vivo="", dupla="mesa2", picos="mesa3")[a.passo]; casa.mkdir(exist_ok=True)
         if os.environ.get("MESA_TESTNET") == "sim":              # repete as ordens na testnet, com dinheiro de teste
             from .noite_rede import Rede

@@ -123,10 +123,20 @@ Regras fixadas em 29/12/2026, antes da primeira ordem. A frequência saiu de um 
 - Corte em 1,5% e prazo de 12 horas, a mercado, pagando a taxa do pool. 30% do dinheiro por vez
 - Fica fora em queda de mais de 5% no dia, hora parada, depois de 4 compras ou 2 perdas no dia
 
-Ordem no livro paga só a taxa da rede (0,00001 XRP), não a do pool XRP/RLUSD (0,315% em 29/12/2026). A dúvida é se ela seria atendida:
-a simulação só aceita quando o preço passa 0,1% além da ordem, com volume de 3 vezes o tamanho dela. Isso ainda é uma aproximação.
-Na testnet, cada compra e venda atendida é repetida contra a nossa conta "mercado". Empata com cerca de 64% de acerto.
-O placar zera todas as mesas em US$ 1.000 no momento em que a mais nova começa (`mesa/placar.py`).
+Ordem no livro paga só a taxa da rede (0,00001 XRP), não a do pool XRP/RLUSD (0,315% em 29/12/2026). Empata com cerca de 64% de acerto.
+
+**Versão 2 (29/12/2026), depois de uma revisão externa e antes da primeira compra.** Entrada e saída não mudaram. Mudou a medição:
+
+- A ordem só vale se uma foto do livro real cruzar o nosso preço com tamanho suficiente, ou se o preço do pool passar dela pela taxa do pool
+- O corte sai no pior entre o nível e o fechamento da vela
+- `livro.jsonl` guarda uma foto por minuto do livro XRP/RLUSD da rede principal (só leitura)
+- Prova com o passado (`mesa/picos_passado.py`): até 180 dias de velas reais, seis critérios escritos antes, caso rígido e otimista. Roda no servidor
+- Julgamento em 100 apostas, ou antes se cair 15%. Aprovada só se a faixa de 90% do ganho médio ficar acima de zero e a mesa passar da meta
+- O estado é gravado antes do diário, com a linha pendente: uma queda no meio não perde nem repete ordem
+- Ao mudar a versão, o que rodou antes vai para `ensaio_*` e a contagem recomeça com contas de teste novas
+
+O placar zera todas as mesas em US$ 1.000 quando a mais nova começa. A **meta** de cada mesa é quanto ela teria com a mesma fração média do
+dinheiro parada em XRP (`mesa/placar.py`).
 
 ## Trava da mainnet
 
