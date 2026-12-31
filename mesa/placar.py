@@ -17,6 +17,17 @@ def dose(L, t0=0, preco=lambda r: r["precos"].get(XRP)):
     return 1000 * (1 + f * (P[-1] / P[0] - 1))
 
 
+SORTE_MIN, SORTE_TIRA = 30, 3                    # escolhidos em 31/12/2026, antes de olhar o resultado
+
+
+def sorte(arq):
+    """Quanto sobra do lucro das apostas encerradas sem as 3 melhores. Só informa: não decide compra, venda nem julgamento."""
+    try: g = [float(f["ganho"]) for f in json.loads(arq.read_text())["fechados"]]
+    except (OSError, ValueError, KeyError, TypeError): return None
+    t = sum(g); melhores = sorted((x for x in g if x > 0), reverse=True)[:SORTE_TIRA]
+    return dict(n=len(g), min=SORTE_MIN, lucro=round(t, 2), sem=round(t - sum(melhores), 2))
+
+
 def placar(saida, vigia=None):
     um, dois, tres = (linhas(saida / p / "noite_diario.jsonl") for p in ("", "mesa2", "mesa3")); arq = saida / "noite/placar.json"
     if vigia is None:
@@ -36,4 +47,5 @@ def placar(saida, vigia=None):
                 base = base or v; X[k].append(round(1000 * v / base, 2))
         S = series["xrp"]; em = lambda r: next((p for t, p in reversed(S) if t <= r["t"]), S[0][1])
         X["dose"] = {k: round(dose(L, t0, em), 2) for k, L in dict(m1=um, m2=dois, m3=tres).items() if L}
+    X["sorte"] = {k: x for k, p in dict(m1="", m2="mesa2", m3="mesa3").items() if (x := sorte(saida / p / "noite_estado.json"))}
     tmp = arq.with_name(f"placar.{os.getpid()}.tmp"); tmp.write_text(json.dumps(X)); tmp.replace(arq)
