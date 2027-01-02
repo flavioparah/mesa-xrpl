@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pronta para dinheiro real?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Sora:wght@400;600&display=swap">
+<style>:root{color-scheme:dark;--bg:#0a1a20;--p:#11272f;--l:#2b4a55;--ink:#f3f4ea;--h:#a5bfc6;--g:#5fe0a8;--r:#ff8573;--lua:#f2dd9b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif}main{max-width:1168px;margin:auto;padding:12px 16px 48px}
+a{color:var(--h);text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}h1,h2{font-family:"Pixelify Sans",Sora,sans-serif;color:var(--lua);margin:0;text-wrap:balance}h1{font-size:30px;line-height:1.15}h2{font-size:24px}
+p{margin:8px 0 0;max-width:62ch}.v{font-weight:600;font-size:18px}.h{color:var(--h)}#m{display:grid;gap:14px;margin:22px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+section{background:var(--p);border-radius:10px;padding:16px}ul{list-style:none;margin:12px 0 0;padding:0}li{border-top:1px solid var(--l);padding:10px 0;display:grid;grid-template-columns:72px 1fr;gap:10px}
+li b{font-size:14px;line-height:24px}li small{display:block;color:var(--h);font-size:14px}.sim b{color:var(--g)}.nao b{color:var(--r)}.cedo b{color:var(--lua)}</style></head>
+<body><main><a href="./">← Voltar às mesas</a><h1>Pronta para dinheiro real?</h1><p class="v" id="v" role="status">Carregando...</p><p class="h">São as mesmas perguntas para as três mesas, escritas em 02/01/2027. Uma mesa só pode ser considerada se todas forem “Sim”.</p>
+<div id="m"></div><p class="h">Por que contamos as ideias testadas: quem testa muitas ideias acaba achando uma que parece boa por sorte. A cada ideia nova, esta prova fica mais difícil.</p><p class="h">Esta página só informa. Ela não compra, não vende e não libera dinheiro real: isso continua bloqueado no código. Passar em tudo também não garante lucro.</p></main>
+<script>const e=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),N={sim:'Sim',nao:'Não',cedo:'É cedo'};
+fetch('placar.json',{cache:'no-cache'}).then(r=>r.json()).then(P=>{const L=['m1','m2','m3'].map((k,i)=>[i+1,(P.pronta||{})[k]]).filter(x=>x[1]),v=document.getElementById('v');
+if(!L.length){v.textContent='A avaliação ainda não está disponível. Volte em alguns minutos.';return}
+const ok=L.filter(x=>x[1].pronta);v.textContent=ok.length?'Passou em tudo: '+ok.map(x=>'Mesa '+x[0]).join(', ')+'. A decisão ainda é sua.':'Nenhuma mesa está pronta.';
+document.getElementById('m').innerHTML=L.map(([n,q])=>`<section><h2>Mesa ${n}</h2><p>${q.sim} de ${q.total} perguntas com “Sim”</p><ul>${q.itens.map(i=>`<li class="${e(i.s)}"><b>${N[i.s]}</b><span>${e(i.x)}${i.n?`<small>${e(i.n)}</small>`:''}</span></li>`).join('')}</ul></section>`).join('')
+}).catch(()=>{document.getElementById('v').textContent='Não consegui carregar agora. As mesas continuam funcionando.'})</script></body></html>

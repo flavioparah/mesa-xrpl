@@ -138,6 +138,13 @@ Ordem no livro paga só a taxa da rede (0,00001 XRP), não a do pool XRP/RLUSD (
 O placar zera todas as mesas em US$ 1.000 quando a mais nova começa. A **meta** de cada mesa é quanto ela teria com a mesma fração média do
 dinheiro parada em XRP (`mesa/placar.py`).
 
+## Pronta para dinheiro real?
+
+`/pronta.html` mostra, para cada mesa, o que falta antes de pensar em dinheiro real (`mesa/pronta.py`). Só informa: não muda regra nem abre a mainnet.
+São dez critérios escritos em 02/01/2027: número de apostas, lucro, ganhar da meta, lucro sem as 3 melhores apostas, lucro com o triplo dos custos,
+sorte descontada pelo número de ideias testadas, prova com o passado, carteira de testes batendo, limite de perda total e botão de parar tudo.
+Cada ideia nova testada, aqui ou no Órbita, entra na lista `IDEIAS` e deixa o critério da sorte mais difícil.
+
 ## Trava da mainnet
 
 Só liga com os dois laudos aprovados pela mesma versão do código e com estas variáveis no servidor:

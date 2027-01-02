@@ -3,6 +3,7 @@ import json
 import os
 
 from .noite import XRP
+from .pronta import pronta
 
 
 def linhas(arq):
@@ -48,4 +49,6 @@ def placar(saida, vigia=None):
         S = series["xrp"]; em = lambda r: next((p for t, p in reversed(S) if t <= r["t"]), S[0][1])
         X["dose"] = {k: round(dose(L, t0, em), 2) for k, L in dict(m1=um, m2=dois, m3=tres).items() if L}
     X["sorte"] = {k: x for k, p in dict(m1="", m2="mesa2", m3="mesa3").items() if (x := sorte(saida / p / "noite_estado.json"))}
+    try: X["pronta"] = pronta(saida, X, dict(m1=um, m2=dois, m3=tres))
+    except Exception as ex: print(f"placar: sem a avaliação para dinheiro real ({type(ex).__name__}: {ex})", flush=True)      # nunca derruba o placar
     tmp = arq.with_name(f"placar.{os.getpid()}.tmp"); tmp.write_text(json.dumps(X)); tmp.replace(arq)

@@ -97,7 +97,7 @@ class Dupla:
         self.saida, self.eu, self.pub, self.rede = saida, saida / "mesa2", saida / "noite", rede
         self.eu.mkdir(parents=True, exist_ok=True); self.pub.mkdir(parents=True, exist_ok=True)
         self.diario, self.estado = self.eu / "noite_diario.jsonl", self.eu / "noite_estado.json"
-        shutil.copy(RAIZ / "placar.js", self.pub / "placar.js"); self.carregar()
+        [shutil.copy(RAIZ / a, self.pub / a) for a in ("placar.js", "pronta.html")]; self.carregar()
         self.visto = 0.0; self.em_dia = rede is None; self.tentar = 0.0
 
     def carregar(self):
