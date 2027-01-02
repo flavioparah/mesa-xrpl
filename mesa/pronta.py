@@ -9,7 +9,7 @@ from .noite import Regras
 IDEIAS = ("Mesa XRPL original", "liquidez na Mesa XRPL", "Mesa 1", "Mesa 2", "Mesa 3", "Órbita", "liquidez no Órbita", "apostar na queda", "compra e venda simultâneas")
 MINIMO = dict(m1=30, m2=30, m3=100)
 PASTA = dict(m1="", m2="mesa2", m3="mesa3")
-PROVA = dict(m1="laudo_noite.json", m2=None, m3="mesa3/laudo.json")
+PROVA = dict(m1="laudo_noite.json", m2="mesa2/laudo.json", m3="mesa3/laudo.json")
 PISO = .001                                      # ordem no livro quase não paga taxa: conta pelo menos 0,1%, pela diferença entre compra e venda
 TEM_LIMITE = dict(m1=False, m2=False, m3=True)   # limite de perda total escrito nas regras da mesa
 TEM_BOTAO = False                                # botão de parar tudo, que só uma pessoa religa

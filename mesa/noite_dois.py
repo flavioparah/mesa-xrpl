@@ -8,6 +8,8 @@ Todo o resto (10% por aposta, 3 posições, limites de perda e de lucro) é igua
 import json
 import shutil
 import statistics as st
+import subprocess
+import sys
 import time
 from dataclasses import dataclass
 
@@ -98,7 +100,7 @@ class Dupla:
         self.eu.mkdir(parents=True, exist_ok=True); self.pub.mkdir(parents=True, exist_ok=True)
         self.diario, self.estado = self.eu / "noite_diario.jsonl", self.eu / "noite_estado.json"
         [shutil.copy(RAIZ / a, self.pub / a) for a in ("placar.js", "pronta.html")]; self.carregar()
-        self.visto = 0.0; self.em_dia = rede is None; self.tentar = 0.0
+        self.visto = 0.0; self.passado = None; self.em_dia = rede is None; self.tentar = 0.0
 
     def carregar(self):
         self.m = MesaDois()
@@ -147,6 +149,7 @@ class Dupla:
             for p, r in zip(X["passos"], L):
                 if r.get("tipo"): p["vg"] = 1
                 for q, o in zip(p["pos"].values(), r["pos"].values()): q.append(o["topo"])
+            X["passado"] = self.passado = ler(self.eu / "laudo.json")
             N.pagina(casa, X, "painel_mesa2_modelo.html")
         self.placar()
 
@@ -166,8 +169,12 @@ class Dupla:
 
 def ao_vivo(saida, rede=None):
     d = Dupla(saida, rede); d.painel(); print("Mesa 2 pronta. Espera a próxima leitura da Mesa 1.", flush=True)
+    from .dois_passado import VERSAO
+    if (ler(d.eu / "laudo.json") or {}).get("versao") != VERSAO: subprocess.Popen([sys.executable, "-u", "-m", "mesa", "noite", "passado2"])      # uma vez por versão do exame
     while True:
-        try: d.passo()
+        try:
+            d.passo()
+            if ler(d.eu / "laudo.json") != d.passado: d.painel()
         except Exception as ex:                  # volta ao que está em disco e segue
             print(time.strftime("%d/%m %H:%M"), f"mesa 2: {type(ex).__name__}: {ex}", flush=True); d.carregar(); time.sleep(60)
         time.sleep(15)

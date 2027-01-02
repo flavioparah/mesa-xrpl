@@ -114,6 +114,10 @@ Regras fixadas em 29/12/2026, antes da primeira reunião:
 O resto é igual à Mesa 1. São três mudanças juntas: a comparação mostra se o conjunto ajuda, não qual delas ajudou.
 O placar (`placar.js`) compara as duas mesas e "XRP parado" a partir da primeira reunião da Mesa 2. Página: `/mesa2.html`.
 
+Prova com o passado (`mesa/dois_passado.py`, resultado em `saida/mesa2/laudo.json`): até 166 dias de velas de 4 horas, com as mesmas regras, nas moedas mais
+negociadas. Oito critérios escritos em 02/01/2027, antes do resultado. Roda uma vez no servidor, em processo à parte. A lista é a de hoje, o que favorece a mesa:
+serve para reprovar, não para prometer lucro. As regras da Mesa 1 passam pelos mesmos preços, só para comparar.
+
 ## Mesa 3: a dos picos
 
 Só XRP contra RLUSD, em velas de 15 minutos (`mesa/picos.py`, dados em `saida/mesa3/`, página `/mesa3.html`), em processo próprio.
