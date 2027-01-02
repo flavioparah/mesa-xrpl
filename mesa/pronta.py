@@ -4,6 +4,8 @@ Critérios escritos em 02/01/2027, iguais para as três mesas. Nenhum pode ser a
 import json
 import random
 
+from .noite import Regras
+
 IDEIAS = ("Mesa XRPL original", "liquidez na Mesa XRPL", "Mesa 1", "Mesa 2", "Mesa 3", "Órbita", "liquidez no Órbita", "apostar na queda", "compra e venda simultâneas")
 MINIMO = dict(m1=30, m2=30, m3=100)
 PASTA = dict(m1="", m2="mesa2", m3="mesa3")
@@ -27,8 +29,8 @@ def piso_sorte(g, ideias=len(IDEIAS), n=6000, semente=9):
 
 
 def custos(feitos):
-    """Quanto as ordens já custaram, entre taxa e impacto."""
-    return sum(max(abs(o["qtd"] * o["preco"] - o["usd"]), PISO * o["usd"]) for o in feitos)
+    """Quanto as ordens já custaram, entre taxa e impacto. As primeiras da Mesa 1 não guardaram a quantidade: nelas vale a taxa padrão da mesa."""
+    return sum(max(abs(o["qtd"] * o["preco"] - o["usd"]) if "qtd" in o else Regras().taxa * o["usd"], PISO * o["usd"]) for o in feitos)
 
 
 def avaliar(k, estado, valor, placar, meta, sem, prova, rede):

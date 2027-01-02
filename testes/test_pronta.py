@@ -36,3 +36,8 @@ def test_placar_sai_mesmo_com_estado_estragado_e_sem_vazar_semente(tmp_path):
     bruto = (tmp_path / "noite/placar.json").read_text(); assert set(json.loads(bruto)["pronta"]) == {"m1", "m2"} and "sEd" not in bruto
     (tmp_path / "noite_estado.json").write_text(json.dumps(dict(fechados=[dict(nada=1)]))); placar(tmp_path)
     X = json.loads((tmp_path / "noite/placar.json").read_text()); assert X["ts"] and "pronta" not in X
+
+
+def test_ordem_antiga_sem_quantidade_usa_a_taxa_padrao():
+    from mesa.noite import Regras
+    assert abs(P.custos([dict(t=1, lado="compra", token="X", preco=2.0, usd=100.0, ganho=None, motivo="sinal")]) - 100 * Regras().taxa) < 1e-9
