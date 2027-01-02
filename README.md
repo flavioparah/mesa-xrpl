@@ -116,7 +116,7 @@ O placar (`placar.js`) compara as duas mesas e "XRP parado" a partir da primeira
 
 Prova com o passado (`mesa/dois_passado.py`, resultado em `saida/mesa2/laudo.json`): até 166 dias de velas de 4 horas, com as mesmas regras, nas moedas mais
 negociadas. Oito critérios escritos em 02/01/2027, antes do resultado. Roda uma vez no servidor, em processo à parte. A lista é a de hoje, o que favorece a mesa:
-serve para reprovar, não para prometer lucro. As regras da Mesa 1 passam pelos mesmos preços, só para comparar.
+serve para reprovar, não para prometer lucro. A Mesa 1 faz a mesma prova, com os mesmos preços e critérios (`saida/laudo_passado.json`).
 
 ## Mesa 3: a dos picos
 

@@ -61,4 +61,13 @@ def test_baixa_uma_vez_por_moeda_e_retoma(tmp_path, monkeypatch):
     monkeypatch.setattr(N, "baixar", baixar)
     with pytest.raises(KeyError): X.baixar(tmp_path)
     cai[0] = False; antes = len(pedidos); R = X.baixar(tmp_path); assert len(pedidos) - antes == 1 and set(R["M"]) == set(H["M"]) and R["M"]["M1.r1_XRP"]["L"] == H["M"]["M1.r1_XRP"]["L"]
-    (tmp_path / "noite_diario.jsonl").write_text(json.dumps(dict(precos={XRP: 1}))); X.principal(tmp_path); L = json.loads((tmp_path / "laudo.json").read_text()); assert L["moedas"] == 3 and not L["aprovado"]
+    casa = tmp_path / "saida"; (casa / "mesa2").mkdir(parents=True); (tmp_path / "historico_4h.json").rename(casa / "mesa2/historico_4h.json"); (casa / "mesa2/noite_diario.jsonl").write_text(json.dumps(dict(precos={XRP: 1})))
+    X.principal(casa); dois, um = (json.loads((casa / a).read_text()) for a in ("mesa2/laudo.json", "laudo_passado.json")); assert dois["moedas"] == um["moedas"] == 3 and not um["aprovado"] and um["otimista"] is None and dois["mesa1"]["final"] == um["final"]
+    assert not X.faltam(casa) and len(pedidos) == antes + 1
+
+
+def test_as_duas_mesas_fazem_a_mesma_prova_com_as_regras_de_cada_uma():
+    H = historico(); um, dois = X.laudo(H, 20, classe=N.Noite), X.laudo(H, 20); assert [c[0] for c in um["criterios"]] == [c[0] for c in dois["criterios"]] and um["final"] == dois["mesa1"]["final"] != dois["final"]
+    assert abs(1000 + um["aberto"] + (um["media"] or 0) * um["apostas"] - um["final"]) < .01 * um["apostas"] + .02
+    from mesa.pronta import nota
+    assert "de 8" in nota(um) and nota(dict(criterios={}, aprovado=False)) == "Reprovada"

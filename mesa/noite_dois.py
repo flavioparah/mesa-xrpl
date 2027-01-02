@@ -169,8 +169,8 @@ class Dupla:
 
 def ao_vivo(saida, rede=None):
     d = Dupla(saida, rede); d.painel(); print("Mesa 2 pronta. Espera a próxima leitura da Mesa 1.", flush=True)
-    from .dois_passado import VERSAO
-    if (ler(d.eu / "laudo.json") or {}).get("versao") != VERSAO: subprocess.Popen([sys.executable, "-u", "-m", "mesa", "noite", "passado2"])      # uma vez por versão do exame
+    from .dois_passado import faltam
+    if faltam(saida): subprocess.Popen([sys.executable, "-u", "-m", "mesa", "noite", "passado2"])      # uma vez por versão do exame
     while True:
         try:
             d.passo()

@@ -78,7 +78,7 @@ elif a.cmd == "noite":
         picos_passado.principal(SAIDA / "mesa3")
     elif a.passo == "passado2":
         from . import dois_passado
-        (SAIDA / "mesa2").mkdir(exist_ok=True); dois_passado.principal(SAIDA / "mesa2")
+        (SAIDA / "mesa2").mkdir(exist_ok=True); dois_passado.principal(SAIDA)
     elif a.passo in ("vivo", "dupla", "picos"):
         if a.passo == "picos":
             from . import picos

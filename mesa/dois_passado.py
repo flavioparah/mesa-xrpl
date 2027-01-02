@@ -1,4 +1,4 @@
-"""Exame da Mesa 2 com o passado: as mesmas regras em velas reais de 4 horas das moedas do XRP Ledger.
+"""Exame das Mesas 1 e 2 com o passado: as mesmas regras em velas reais de 4 horas das moedas do XRP Ledger.
 Critérios escritos em 02/01/2027, antes de ver qualquer resultado, e julgados no caso rígido (o Freio vende se a mínima da vela tocar o limite).
 No caso otimista o Freio só olha o fechamento. Não serve para ajustar regra: serve para reprovar.
 
@@ -102,15 +102,16 @@ def rodar(S, t0, n, classe=MesaDois, rigido=True, vezes=1.0):
     return m, curva, expo
 
 
-def sorteada(S, t0, n, r):
+def sorteada(S, t0, n, r, classe=MesaDois, rigido=True):
     """Compra uma moeda qualquer que o Perito aceitaria, em hora qualquer, e sai pelas mesmas regras. Devolve o ganho em fração."""
     for _ in range(200):
-        i = r.randrange(HIST + 1, n - 1); M = olhada(S, t0, i); m = MesaDois(); ok = [k for k, x in M.items() if (k == XRP or m.viva(x)) and not m.perito(x)]
+        i = r.randrange(HIST + 1, n - 1); M = olhada(S, t0, i); m = classe(); ok = [k for k, x in M.items() if (classe is Noite or k == XRP or m.viva(x)) and not m.perito(x)]
         if ok: break
     else: return 0.0
     k = r.choice(ok); m.comprar(t0 + (i + 1) * VELA, k, M[k], 100.0)
     for j in range(i + 1, n):
-        t = t0 + (j + 1) * VELA; m.eventos = []; vigiar(m, S, j, t, 1.0)
+        t = t0 + (j + 1) * VELA; m.eventos = []
+        if rigido: vigiar(m, S, j, t, 1.0)
         if k in m.pos: m.saidas(t, {k: dict(c=[S[k]["c"][j]], liq=liquidez(S, k, j), taxa=S[k]["taxa"] or .01)})
         if k not in m.pos: return m.fechados[0]["ganho"] / 100
     return (m.caixa - 1000 + m.pos[k]["qtd"] * S[k]["c"][-1]) / 100
@@ -119,26 +120,35 @@ def sorteada(S, t0, n, r):
 def resumo(m, curva): return dict(final=round(curva[-1], 2), apostas=len(m.fechados), ganhas=sum(f["ganho"] > 0 for f in m.fechados))
 
 
-def laudo(H, sorteios=300, semente=11):
-    t0, n, S = alinhar(H); m, curva, expo = rodar(S, t0, n); F = m.fechados; g = [f["ganho"] for f in F]; x = S[XRP]["c"]; a = HIST + 1
+def laudo(H, sorteios=300, semente=11, classe=MesaDois):
+    """A Mesa 1 não tem plantão: o Freio dela só olha o preço na reunião, então não há caso rígido nem otimista."""
+    duas = classe is MesaDois; t0, n, S = alinhar(H); m, curva, expo = rodar(S, t0, n, classe, duas); F = m.fechados; g = [f["ganho"] for f in F]; x = S[XRP]["c"]; a = HIST + 1
     meio = t0 + (a + len(curva) // 2) * VELA; f = st.fmean(expo); xrp = x[-1] / x[a] - 1; dose = 1000 * (1 + f * xrp); fx = faixa(g); topo, queda = 1000.0, 0.0
     for v in curva: topo = max(topo, v); queda = max(queda, 1 - v / topo)
     r = random.Random(semente); real = st.fmean(y["ganho"] / y["posto"] for y in F) if F else 0
-    banco = [sorteada(S, t0, n, r) for _ in range(3000 if sorteios >= 300 else 200)] if F else []
+    banco = [sorteada(S, t0, n, r, classe, duas) for _ in range(3000 if sorteios >= 300 else 200)] if F else []
     pct = sum(st.fmean(r.choices(banco, k=len(F))) < real for _ in range(sorteios * 10)) / (sorteios * 10) if F else 0
-    dobro = resumo(*rodar(S, t0, n, vezes=2.0)[:2]); oti = resumo(*rodar(S, t0, n, rigido=False)[:2]); um = resumo(*rodar(S, t0, n, Noite, rigido=False)[:2])
+    dobro = resumo(*rodar(S, t0, n, classe, duas, 2.0)[:2]); oti = resumo(*rodar(S, t0, n, rigido=False)[:2]) if duas else None; um = resumo(*rodar(S, t0, n, Noite, rigido=False)[:2]) if duas else None
     sem3 = curva[-1] - sum(sorted((v for v in g if v > 0), reverse=True)[:3]); nome = lambda k: S[k]["nome"]
     passou = dict(amostra=len(F) >= 30, lucro=curva[-1] > 1000, faixa=bool(fx and fx[0] > 0), dose=curva[-1] > dose, sorteio=pct >= .95,
                   metades=sum(y["ganho"] for y in F if y["fim"] <= meio) > 0 and sum(y["ganho"] for y in F if y["fim"] > meio) > 0, custos=dobro["final"] > 1000, melhores=sem3 > 1000)
-    return dict(versao=VERSAO, feito=int(time.time()), de=t0 + (a + 1) * VELA, ate=t0 + n * VELA, moedas=len(S), **resumo(m, curva), otimista=oti, dobro=dobro, mesa1=um, sem3=round(sem3, 2), media=round(st.fmean(g), 2) if g else None,
+    return dict(versao=VERSAO, feito=int(time.time()), de=t0 + (a + 1) * VELA, ate=t0 + n * VELA, moedas=len(S), **resumo(m, curva), otimista=oti, dobro=dobro, mesa1=um, aberto=round(curva[-1] - 1000 - sum(g), 2), sem3=round(sem3, 2), media=round(st.fmean(g), 2) if g else None,
                 faixa=[round(v, 2) for v in fx] if fx else None, queda=round(queda, 4), xrp=round(1000 * (1 + xrp), 2), dose=round(dose, 2), exposicao=round(f, 3), sorteio=round(pct, 3), sorteado=round(100 * st.fmean(banco), 2) if banco else None,
                 maiores=[[nome(y["token"]), round(y["ganho"], 2)] for y in sorted(F, key=lambda y: -y["ganho"])[:5]], criterios=[[CRITERIOS[k], bool(v)] for k, v in passou.items()], aprovado=all(passou.values()))
 
 
-def principal(casa):
+def faltam(saida):
+    """Que mesas ainda não fizeram esta versão do exame."""
+    return [(k, c, a) for k, c, a in (("mesa 2", MesaDois, saida / "mesa2/laudo.json"), ("mesa 1", Noite, saida / "laudo_passado.json")) if (ler(a) or {}).get("versao") != VERSAO]
+
+
+def principal(saida):
+    """Baixa os preços uma vez e examina quem falta. As duas mesas fazem a prova com os mesmos preços."""
     try:
-        L0 = [json.loads(x) for x in (casa / "noite_diario.jsonl").read_text().splitlines()] if (casa / "noite_diario.jsonl").exists() else []
-        H = baixar(casa, tuple(dict.fromkeys(k for r in L0 for k in r["precos"]))); L = laudo(H); gravar(casa / "laudo.json", L)
-        print(f"mesa 2, exame do passado: {L['moedas']} moedas, {L['apostas']} apostas, {L['ganhas']} ganhas, US$ {L['final']}, {'aprovada' if L['aprovado'] else 'reprovada'}; {json.dumps(L, ensure_ascii=False)}", flush=True)
+        casa = saida / "mesa2"; L0 = [json.loads(x) for x in (casa / "noite_diario.jsonl").read_text().splitlines()] if (casa / "noite_diario.jsonl").exists() else []
+        H = baixar(casa, tuple(dict.fromkeys(k for r in L0 for k in r["precos"])))
+        for nome, classe, arq in faltam(saida):
+            L = laudo(H, classe=classe); gravar(arq, L)
+            print(f"{nome}, exame do passado: {L['moedas']} moedas, {L['apostas']} apostas, {L['ganhas']} ganhas, US$ {L['final']}, {'aprovada' if L['aprovado'] else 'reprovada'}; {json.dumps(L, ensure_ascii=False)}", flush=True)
     except Exception as ex:
-        print(f"mesa 2, exame do passado não terminou: {type(ex).__name__}: {ex}", flush=True)
+        print(f"exame do passado das mesas 1 e 2 não terminou: {type(ex).__name__}: {ex}", flush=True)
